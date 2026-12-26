@@ -52,3 +52,30 @@ def test_discover_apps_keeps_legacy_game_group_for_steam_and_epic(monkeypatch, t
     )
 
     assert {app.group for app in found} == {"My Games"}
+
+
+def test_discover_apps_uses_installed_metadata_for_start_menu_grouping(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(service, "scan_steam", lambda root: [])
+    monkeypatch.setattr(service, "scan_epic", lambda root: [])
+    monkeypatch.setattr(
+        service, "scan_start_menu",
+        lambda folders, exclude, only: [
+            ("A Browser Shortcut", str(tmp_path / "A Browser Shortcut.lnk"), None)
+        ],
+    )
+    monkeypatch.setattr(
+        service, "read_installed_app_metadata",
+        lambda: [{
+            "display_name": "A Browser Shortcut",
+            "publisher": "Mozilla",
+            "display_icon": r"C:\Program Files\Mozilla Firefox\firefox.exe,0",
+        }],
+    )
+
+    found = service.discover_apps(
+        start_menu_folders=[tmp_path],
+        include_start_menu=True,
+    )
+
+    assert len(found) == 1
+    assert found[0].group == "Browsers"
