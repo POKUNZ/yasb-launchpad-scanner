@@ -313,7 +313,8 @@ class MainWindow(QMainWindow):
         if self.theme_mode == "System":
             self.apply_theme()
 
-    def navigate(self, index: int):        self.stack.setCurrentIndex(index)
+    def navigate(self, index: int):
+        self.stack.setCurrentIndex(index)
         for position, button in enumerate(self.nav_buttons):
             button.setChecked(position == index)
 
