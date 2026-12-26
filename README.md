@@ -240,13 +240,18 @@ python -m pytest
 
 ### Build the Windows installer
 
-To build locally, install Inno Setup 6, then run:
+A local installer build follows the same release checks as GitHub Actions. First, complete the clean-Windows LGPL library replacement procedure and record the evidence in `packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md` with the exact line `Status: PASS`. Do not change the report or set the environment variable unless the test has actually passed.
+
+Then, in PowerShell, set the release gate and build:
 
 ~~~powershell
+$env:QT_LGPL_REPLACEMENT_TEST_PASSED = "true"
 powershell -ExecutionPolicy Bypass -File packaging/build-windows.ps1
 ~~~
 
-The generated setup executable will be placed in the `release` folder. GitHub Actions can also build the installer when manually dispatched or when a version tag (`v*`) is pushed. Tagged builds are attached to GitHub Releases.
+The script builds the frozen application, audits the exact bundled files, verifies the LGPL test report, prepares and hashes the corresponding Qt source archives, and only then invokes Inno Setup 6. The generated setup executable and source archives will be placed in the `release` folder.
+
+GitHub Actions applies the same checks for release candidates. Tagged builds (`v*`) are attached to GitHub Releases only after the release gate passes. The environment variable is an administrative safeguard, not a substitute for the documented test or a legal review.
 
 ### Project structure
 
