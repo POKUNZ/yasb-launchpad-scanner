@@ -195,4 +195,8 @@ The generated setup executable will be placed in the `release` folder. GitHub Ac
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE), copyright (c) 2026 POKUNZ. The license applies to this project's original code and documentation only. Third-party dependencies and bundled components remain subject to their own licenses and notices; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the dependency inventory and release checks.
+This project's original code and documentation are licensed under the [MIT License](LICENSE), copyright (c) 2026 POKUNZ. MIT does not relicense third-party dependencies or bundled components.
+
+The desktop GUI uses Qt for Python (PySide6 Essentials) and Qt 6. Their applicable upstream licenses and user rights are documented in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and the [license information](licenses/README.md). The project intends to use the LGPLv3 licensing option for Qt components where that license applies.
+
+**Binary distribution is not release-ready until the exact Qt components and third-party notices have been audited, users' Qt library replacement rights have been verified, and the corresponding Qt source delivery method required by the applicable license is in place.** The Windows license-audit workflow is a release gate and inventory, not a legal certification.
