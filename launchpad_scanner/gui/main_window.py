@@ -274,7 +274,11 @@ class MainWindow(QMainWindow):
 
     def _worker_finished(self):
         self.scan_button.setEnabled(True)
-        self.apply_button.setEnabled(bool(self.discovered))
+        has_ready = any(
+            self.results.item(row, 4) and self.results.item(row, 4).text() == "Ready"
+            for row in range(self.results.rowCount())
+        )
+        self.apply_button.setEnabled(has_ready)
 
     def _show_error(self, message: str):
         QMessageBox.critical(self, "Operation failed", message)
@@ -391,7 +395,10 @@ class MainWindow(QMainWindow):
             f"Added {added_count} item(s).{backup}",
         )
         self.scan_status.setText(f"Saved Launchpad configuration: {result.config_path}")
-        self.start_scan()
+        self.discovered = []
+        self.results.setRowCount(0)
+        self.apply_button.setEnabled(False)
+        self.refresh_backups()
 
     def refresh_backups(self):
         if not hasattr(self, "backup_list"):
