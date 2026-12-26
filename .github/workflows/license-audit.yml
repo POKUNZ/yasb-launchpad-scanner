@@ -9,8 +9,13 @@ on:
       - "requirements-*.txt"
       - "launchpad_scanner/**"
       - "YASBLaunchpadScanner.spec"
+      - "LICENSE"
+      - "THIRD-PARTY-NOTICES.md"
+      - "licenses/**"
+      - "README.md"
       - "packaging/**"
       - ".github/workflows/license-audit.yml"
+      - ".github/workflows/build-installer.yml"
 
 permissions:
   contents: read
