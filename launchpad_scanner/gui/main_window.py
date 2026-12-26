@@ -334,7 +334,7 @@ class MainWindow(QMainWindow):
 
         license_card, license_layout = self._card(
             "Open-source licenses",
-            "This application uses Qt for Python and Qt 6. Review the bundled third-party notices and license terms.",
+            "This application uses Qt for Python and Qt 6 under their applicable open-source licenses, including LGPLv3. Review the bundled notices and license terms.",
         )
         license_button = QPushButton("Open third-party license notices")
         license_button.clicked.connect(self.open_license_notices)
