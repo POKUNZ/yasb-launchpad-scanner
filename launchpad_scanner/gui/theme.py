@@ -173,36 +173,40 @@ QMessageBox {
     background: #1e1e2e;
 }
 """
-# Catppuccin Latte is the light counterpart to the default Mocha palette.
-_LATTE_COLORS = {
-    "#cdd6f4": "#4c4f69",
-    "#1e1e2e": "#eff1f5",
-    "#181825": "#e6e9ef",
-    "#313244": "#ccd0da",
-    "#a6adc8": "#6c6f85",
-    "#242436": "#e6e9ef",
-    "#45475a": "#bcc0cc",
-    "#3b3d50": "#dce0e8",
-    "#6c7086": "#8c8fa1",
-    "#242e43": "#dce0e8",
-    "#313f59": "#bcc0cc",
-    "#b4d0ff": "#7287fd",
-    "#74a8f5": "#1e66f5",
-    "#29364e": "#dce0e8",
-    "#1b1b2b": "#e6e9ef",
-    "#585b70": "#8c8fa1",
-    "#11111b": "#dce0e8",
-    "#89b4fa": "#1e66f5",
+# Neutral palettes: conventional light and dark, separate from Catppuccin.
+_NEUTRAL_DARK = {
+    "#cdd6f4": "#e5e7eb", "#1e1e2e": "#202124", "#181825": "#17181a",
+    "#313244": "#34363a", "#a6adc8": "#a1a1aa", "#242436": "#292b2f",
+    "#45475a": "#4b4e54", "#3b3d50": "#35383e", "#6c7086": "#858992",
+    "#242e43": "#30343b", "#313f59": "#454b55", "#b4d0ff": "#dbeafe",
+    "#74a8f5": "#7db2ff", "#29364e": "#303a48", "#1b1b2b": "#24262a",
+    "#585b70": "#a1a1aa", "#11111b": "#111214", "#89b4fa": "#8ab4f8",
 }
-LATTE_STYLE = APP_STYLE
-for _dark, _light in _LATTE_COLORS.items():
-    LATTE_STYLE = LATTE_STYLE.replace(_dark, _light)
+_NEUTRAL_LIGHT = {
+    "#cdd6f4": "#202124", "#1e1e2e": "#f5f6f8", "#181825": "#ffffff",
+    "#313244": "#e1e3e8", "#a6adc8": "#626873", "#242436": "#ffffff",
+    "#45475a": "#c8ccd3", "#3b3d50": "#eceef2", "#6c7086": "#737984",
+    "#242e43": "#e8f0fe", "#313f59": "#c6d8f5", "#b4d0ff": "#d6e5ff",
+    "#74a8f5": "#4f8fe8", "#29364e": "#dce8f8", "#1b1b2b": "#f0f2f5",
+    "#585b70": "#858b96", "#11111b": "#f8f9fb", "#89b4fa": "#2563eb",
+}
 
 
-def stylesheet_for(mode: str, system_is_dark: bool = True) -> str:
-    """Return the Catppuccin stylesheet for Dark, Light, or System mode."""
+def _palette(colors: dict[str, str]) -> str:
+    result = APP_STYLE
+    for source, target in colors.items():
+        result = result.replace(source, target)
+    return result
+
+
+NEUTRAL_DARK_STYLE = _palette(_NEUTRAL_DARK)
+NEUTRAL_LIGHT_STYLE = _palette(_NEUTRAL_LIGHT)
+
+
+def stylesheet_for(mode: str) -> str:
+    """Return Light, neutral Dark, or Catppuccin Mocha styling."""
     if mode == "Light":
-        return LATTE_STYLE
-    if mode == "System" and not system_is_dark:
-        return LATTE_STYLE
-    return APP_STYLE
+        return NEUTRAL_LIGHT_STYLE
+    if mode == "Dark":
+        return NEUTRAL_DARK_STYLE
+    return APP_STYLE  # Catppuccin Mocha
