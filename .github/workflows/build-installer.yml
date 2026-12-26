@@ -44,7 +44,6 @@ jobs:
       # Set this repository variable to "true" only after the exact Qt source
       # package / valid written offer and LGPL replacement test are complete.
       - name: Enforce Qt LGPL source and replacement readiness
-        if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         env:
           QT_LGPL_SOURCE_BUNDLE_READY: ${{ vars.QT_LGPL_SOURCE_BUNDLE_READY }}
