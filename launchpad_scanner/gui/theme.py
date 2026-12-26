@@ -203,6 +203,84 @@ NEUTRAL_DARK_STYLE = _palette(_NEUTRAL_DARK)
 NEUTRAL_LIGHT_STYLE = _palette(_NEUTRAL_LIGHT)
 
 
+def _with_control_polish(style: str, *, light: bool) -> str:
+    """Improve card separation and native combo-box popup contrast."""
+    if light:
+        overrides = """
+QFrame#card {
+    background: #ffffff;
+    border: 1px solid #c8ccd3;
+    border-radius: 15px;
+}
+QFrame#card:hover {
+    border-color: #aeb5c0;
+}
+QComboBox {
+    background: #ffffff;
+    color: #202124;
+    border: 1px solid #b8bec8;
+    border-radius: 8px;
+    padding: 7px 30px 7px 10px;
+    min-height: 20px;
+}
+QComboBox:hover, QComboBox:focus {
+    border-color: #4f8fe8;
+}
+QComboBox QAbstractItemView {
+    background: #ffffff;
+    color: #202124;
+    border: 1px solid #b8bec8;
+    selection-background-color: #dce8f8;
+    selection-color: #202124;
+    outline: 0;
+    padding: 4px;
+}
+QComboBox QAbstractItemView::item {
+    min-height: 28px;
+    padding: 5px 8px;
+}
+"""
+    else:
+        overrides = """
+QFrame#card {
+    border: 1px solid #45475a;
+}
+QFrame#card:hover {
+    border-color: #6c7086;
+}
+QComboBox {
+    background: #181825;
+    color: #cdd6f4;
+    border: 1px solid #45475a;
+    border-radius: 8px;
+    padding: 7px 30px 7px 10px;
+    min-height: 20px;
+}
+QComboBox:hover, QComboBox:focus {
+    border-color: #89b4fa;
+}
+QComboBox QAbstractItemView {
+    background: #242436;
+    color: #cdd6f4;
+    border: 1px solid #45475a;
+    selection-background-color: #29364e;
+    selection-color: #cdd6f4;
+    outline: 0;
+    padding: 4px;
+}
+QComboBox QAbstractItemView::item {
+    min-height: 28px;
+    padding: 5px 8px;
+}
+"""
+    return style + overrides
+
+
+NEUTRAL_LIGHT_STYLE = _with_control_polish(NEUTRAL_LIGHT_STYLE, light=True)
+NEUTRAL_DARK_STYLE = _with_control_polish(NEUTRAL_DARK_STYLE, light=False)
+APP_STYLE = _with_control_polish(APP_STYLE, light=False)
+
+
 def stylesheet_for(mode: str) -> str:
     """Return Light, neutral Dark, or Catppuccin Mocha styling."""
     if mode == "Light":
