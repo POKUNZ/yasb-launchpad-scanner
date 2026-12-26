@@ -49,9 +49,19 @@ Instead of spending time manually adding and organizing applications, you can le
 
 ## Download and install
 
-A bundled Windows setup installer is being prepared. It will package the desktop app and its Python/Qt dependencies, so end users will not need to install Python, pip, PySide6, or other development tools.
+### Source code (Available now)
 
-**There is no public installer release yet.** Until the first setup executable is published, use the source-based setup below. Once a release is available, the installer will be attached to the [GitHub Releases](https://github.com/POKUNZ/yasb-launchpad-scanner/releases) page.
+The source code is publicly available. You can clone the repository or download its ZIP and run the application by following the [Run from source](#run-from-source) instructions below.
+
+Running from source requires Python 3.10+ and the project dependencies. The original project code and documentation are licensed under MIT; third-party dependencies retain their own licenses. See [License](#license) and [Third-Party Notices](THIRD-PARTY-NOTICES.md) for details.
+
+### Windows installer (Not yet available)
+
+A standalone Windows installer is planned for Milestone 3. It is not available yet while the release packaging is being reviewed, including the exact Qt/PySide6 components, bundled native dependencies, third-party notices, LGPL library-replacement rights, and corresponding-source delivery requirements.
+
+Once all release requirements are complete, the installer will be published on the [GitHub Releases](https://github.com/POKUNZ/yasb-launchpad-scanner/releases) page.
+
+**In short:** The source code is already public and can be run from source. The standalone Windows installer has not been released yet.
 
 ## How it works
 
