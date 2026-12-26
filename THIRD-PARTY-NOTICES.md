@@ -82,7 +82,7 @@ The Inno Setup publisher currently describes a commercial user as a for-profit o
 For every Windows binary release:
 
 1. Use the exact dependency versions recorded by the Windows audit workflow.
-2. Review `python-package-licenses.json`, `runtime-package-licenses.json`, `bundled-files.csv`, `bundled-license-files.csv`, `qt-bundled-files.csv`, `qt-native-binaries.csv`, and `native-binaries.csv` (including product/version metadata and SHA-256 hashes for non-Qt native DLLs).
+2. Review `python-package-licenses.json`, `runtime-package-licenses.json`, `bundled-files.csv`, `bundled-license-files.csv`, `qt-bundled-files.csv`, `qt-native-binaries.csv`, `pyinstaller-collection-map.json`, and `native-binaries.csv` (including original source paths, collection types, product/version metadata, Authenticode signature status/signer, and SHA-256 hashes for native binaries).
 3. Confirm no unused Qt modules, plugins, or optional wheels have entered the bundle.
 4. Identify the licenses and notices for every Qt module, plugin, and third-party native library actually shipped. Include the applicable notices and license texts in the installed application.
 5. Verify that users can replace the bundled LGPL Qt libraries with interface-compatible builds and run the application with those replacements.
