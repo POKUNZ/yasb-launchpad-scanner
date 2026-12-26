@@ -11,8 +11,8 @@
 - `launchpad_scanner/service.py` orchestrates the scanners for both the CLI and GUI.
 - `launchpad_scanner/gui/` contains the initial PySide6 desktop shell, background worker, and Fluent-inspired theme.
 - `icons.ps1` extracts Windows icons from executable and shortcut files.
-- `tests/` contains core and scanner tests.
-- `.github/workflows/tests.yml` runs the test suite on Windows and Linux with Python 3.10–3.12.
+- `tests/` contains core, scanner, CLI, syntax, and GUI smoke tests.
+- `.github/workflows/tests.yml` runs the test suite on Windows and Linux with Python 3.10–3.12, plus a dedicated Windows PySide6 window-construction smoke test.
 
 ## Milestone 1 progress
 
