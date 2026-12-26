@@ -125,3 +125,4 @@ jobs:
             licenses/GPL-3.0-only.txt
             packaging/LGPL-REPLACEMENT-TEST.md
             packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md
+            packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md
