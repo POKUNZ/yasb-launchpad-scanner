@@ -3,7 +3,7 @@ from PyInstaller.utils.hooks import collect_submodules
 
 ROOT = Path(SPECPATH)
 a = Analysis(
-    [str(ROOT / "launchpad_scanner" / "gui" / "__main__.py")],
+    [str(ROOT / "run_gui.py")],
     pathex=[str(ROOT)],
     binaries=[],
     datas=[(str(ROOT / "icons.ps1"), ".")],
