@@ -56,6 +56,8 @@ Remove usernames, personal paths, tokens, and other private information before s
 
 The original code and documentation in this repository are licensed under the [MIT License](LICENSE), copyright (c) 2026 POKUNZ.
 
-Third-party dependencies and bundled components are **not** relicensed under MIT. They remain subject to their own licenses and notices. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the current dependency inventory and the pre-release licensing checks.
+Third-party dependencies and bundled components are **not** relicensed under MIT. They remain subject to their own licenses and notices. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and [licenses/README.md](licenses/README.md) for the current license information and pre-release checks.
+
+If you add, remove, or update a dependency, Qt module, plugin, bundled asset, or build tool, update the dependency declarations and relevant license notices. Do not bypass the Windows license-audit workflow or weaken its release gates without documenting and reviewing the licensing impact.
 
 If you contribute original code or documentation, you agree that your contributions will be made available under the repository's MIT License, unless a different arrangement is agreed in writing. Do not submit third-party code, assets, or binaries unless their licenses permit the intended use and their required notices are included.
