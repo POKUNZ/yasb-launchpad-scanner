@@ -43,8 +43,9 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # Tag builds include exact upstream source archives matching the
-      # Qt/PySide runtime version pinned by this project.
+      # Corresponding source is kept separate from the small installer
+      # candidate artifact. Both are still published as individual assets
+      # on a gated GitHub Release.
       - name: Prepare and verify Qt corresponding-source archives
         shell: pwsh
         run: ./packaging/prepare-qt-source-bundle.ps1
@@ -57,18 +58,15 @@ jobs:
         run: |
           $Version = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "0.1.0-dev" }
           New-Item -ItemType Directory -Force -Path release | Out-Null
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$Version" "packaging/installer.iss"
+          & "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe" "/DMyAppVersion=$Version" "packaging/installer.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
 
-      - name: Upload installer artifact
+      - name: Upload installer candidate
         uses: actions/upload-artifact@v4
         with:
-          name: YASB-Launchpad-Scanner-Release-Candidate
+          name: YASB-Launchpad-Scanner-Installer-Candidate
           path: |
             release/YASB-Launchpad-Scanner-Setup.exe
-            release/qt-everywhere-src-6.12.1.tar.xz
-            release/pyside-setup-everywhere-src-6.12.1.tar.xz
-            release/QT-CORRESPONDING-SOURCE.md
             LICENSE
             THIRD-PARTY-NOTICES.md
             licenses/LGPL-3.0-only.txt
@@ -80,6 +78,17 @@ jobs:
             packaging/LGPL-REPLACEMENT-TEST.md
             packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md
             packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Qt corresponding-source candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: YASB-Launchpad-Scanner-Qt-Corresponding-Source
+          path: |
+            release/qt-everywhere-src-6.12.1.tar.xz
+            release/pyside-setup-everywhere-src-6.12.1.tar.xz
+            release/QT-CORRESPONDING-SOURCE.md
           if-no-files-found: error
           retention-days: 14
 
