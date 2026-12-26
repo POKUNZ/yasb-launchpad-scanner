@@ -13,11 +13,17 @@ A Windows companion utility for **YASB Launchpad**. Discover installed Steam and
 
 ### Requirements
 
-- Windows 10 or Windows 11.
+- Windows 10 or Windows 11 (64-bit).
 - [YASB](https://github.com/amnweb/yasb) installed, with the **Launchpad widget configured**.
 - YASB 2.x. The generated `apps.json` structure was checked against the YASB v2.1.0 source format using test data.
-- Python 3.10 or newer.
 - Steam and/or Epic Games installed for game discovery. Start Menu scanning is optional.
+- Python 3.10+ is needed only when running from source or contributing to development.
+
+## Download and install
+
+A bundled Windows setup installer is being prepared. It will package the desktop app and its Python/Qt dependencies, so end users will not need to install Python, pip, PySide6, or other development tools.
+
+**There is no public installer release yet.** Until the first setup executable is published, use the source-based setup below. Once a release is available, the installer will be attached to the [GitHub Releases](https://github.com/POKUNZ/yasb-launchpad-scanner/releases) page.
 
 ## What it does
 
@@ -30,7 +36,7 @@ A Windows companion utility for **YASB Launchpad**. Discover installed Steam and
 - Creates a backup before replacing an existing `apps.json`.
 - Offers backup listing and restore in the desktop GUI.
 
-## Get started
+## Run from source
 
 ### 1. Download the project
 
@@ -43,11 +49,7 @@ cd yasb-launchpad-scanner
 
 Or download the ZIP from GitHub and extract it.
 
-### 2. Choose how to use it
-
-You can use the desktop GUI or the command-line interface. The GUI is optional; the CLI does not require PySide6.
-
-## Desktop GUI
+### 2. Desktop GUI
 
 Install the GUI dependencies:
 
@@ -135,7 +137,7 @@ After applying changes, open or refresh your YASB Launchpad as needed to see the
 - The scanner adds entries; it does not automatically remove games that have been uninstalled.
 - Start Menu discovery currently relies on shortcuts and does not include every Microsoft Store app.
 - The project currently targets YASB 2.x and does not claim compatibility with YASB 3.x.
-- The GUI and scanner are still evolving. If you encounter an issue, please report it with the relevant error message and steps to reproduce.
+- The project is still evolving. If you encounter an issue, please report it with the relevant error message and steps to reproduce.
 
 ## Development
 
@@ -146,6 +148,16 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 ~~~
 
+### Build the Windows installer
+
+To build locally, install Inno Setup 6, then run:
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File packaging/build-windows.ps1
+~~~
+
+The generated setup executable will be placed in the `release` folder. GitHub Actions can also build the installer when manually dispatched or when a version tag (`v*`) is pushed. Tagged builds are attached to GitHub Releases.
+
 ### Project structure
 
 - `launchpad_scanner/core.py` — configuration loading, duplicate detection, preview planning, and safe writing.
@@ -153,6 +165,7 @@ python -m pytest
 - `launchpad_scanner/scanners/` — Steam, Epic, and Start Menu discovery.
 - `launchpad_scanner/icons.py` — best-effort Windows icon extraction and preparation.
 - `launchpad_scanner/gui/` — optional PySide6 desktop interface.
+- `packaging/` — Inno Setup installer definition and local build script.
 - `sync.py` — command-line interface.
 
 ## License
