@@ -25,7 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--group", default="Games", help="Legacy default group for Steam and Epic games")
     parser.add_argument("--steam-group", default=None, help="Launchpad group for Steam games")
     parser.add_argument("--epic-group", default=None, help="Launchpad group for Epic games")
-    parser.add_argument("--apps-group", default="Apps", help="Launchpad group for Start Menu apps")
+    parser.add_argument("--apps-group", default="Other", help="Fallback group for unrecognized Start Menu apps")
     parser.add_argument("--config", type=Path, default=None, help="YASB config directory")
     parser.add_argument("--steam", type=Path, default=steam_root(), help="Steam installation directory")
     parser.add_argument("--epic", type=Path, default=DEFAULT_MANIFESTS, help="Epic manifest directory")
