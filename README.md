@@ -155,19 +155,19 @@ After applying changes, open or refresh your YASB Launchpad as needed to see the
 
 ## Project roadmap
 
-### Milestone 1 — Core Scanner <badge color="green">Completed</badge>
+### Milestone 1 — Core Scanner (Completed)
 - [x] Automatic discovery from Steam, Epic Games, and optional Windows Start Menu shortcuts.
 - [x] Safe preview, duplicate detection, backups, and explicit Launchpad synchronization.
 - [x] Desktop GUI, CLI, grouping controls, and recovery options.
 
-### Milestone 2 — Smart Detection <badge color="green">Completed</badge>
+### Milestone 2 — Smart Detection (Completed)
 - [x] Expand application recognition rules.
 - [x] Improve categorization with Start Menu folder and Windows installed-app metadata.
 - [x] Use executable metadata as an additional detection signal.
 - [x] Keep unknown or unmatched applications in the configurable `Other` fallback group.
 - [x] Add automated coverage for metadata matching and categorization.
 
-### Milestone 3 — Public Binary Release <badge color="secondary">Planned</badge>
+### Milestone 3 — Public Binary Release (Planned)
 - [ ] Complete the release-specific review of bundled Qt modules, plugins, and native dependencies.
 - [ ] Prepare the exact Qt corresponding-source package or a valid written-offer process.
 - [ ] Verify that users can replace the bundled Qt libraries with compatible modified builds.
