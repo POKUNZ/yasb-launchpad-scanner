@@ -209,6 +209,7 @@ The generated setup executable will be placed in the `release` folder. GitHub Ac
 
 - `launchpad_scanner/core.py` — configuration loading, duplicate detection, preview planning, and safe writing.
 - `launchpad_scanner/service.py` — shared discovery orchestration for the GUI and CLI.
+- `launchpad_scanner/metadata.py` — read-only Windows installed-app metadata used to improve Start Menu categorization.
 - `launchpad_scanner/scanners/` — Steam, Epic, and Start Menu discovery.
 - `launchpad_scanner/icons.py` — best-effort Windows icon extraction and preparation.
 - `launchpad_scanner/gui/` — optional PySide6 desktop interface.
