@@ -38,7 +38,7 @@ YASB Launchpad Scanner is designed to handle the repetitive work of building and
 
 ### Automatic grouping and customization
 
-Steam and Epic games are assigned to `Games` by default. Start Menu apps are automatically categorized using an offline, rule-based engine: `Browsers`, `Development`, `Communication`, `Media`, `Productivity`, or `Utilities`. Apps that do not match a known rule use the `Other` fallback group. You can edit an individual app group or bulk-assign a custom group to selected apps; those choices are remembered between scans and take priority over automatic categorization. The fallback group for unrecognized Start Menu apps can also be customized.
+Steam and Epic games are assigned to `Games` by default. Start Menu apps are automatically categorized using an offline, rule-based engine: `Browsers`, `Development`, `Communication`, `Media`, `Productivity`, or `Utilities`. Apps that do not match a known rule use the `Other` fallback group. You can edit an individual app group or bulk-assign a custom group to checked apps; those choices are remembered between scans and take priority over automatic categorization. The GUI also provides grouping recovery controls to reset checked apps to their automatic groups, clear all saved per-app overrides, or restore the default source groups. These actions change Scanner preferences only and do not modify the Launchpad `apps.json`. The fallback group for unrecognized Start Menu apps can also be customized.
 
 ### Safe synchronization
 
@@ -116,7 +116,7 @@ python sync.py --apps --only Discord Steam
 python sync.py --apps --exclude UnwantedApp AnotherApp
 ~~~
 
-Each scan source can use its own Launchpad group. Defaults are `Games` for Steam, `Games` for Epic Games, and `Apps` for Start Menu entries. You can customize them independently:
+Each scan source can use its own Launchpad group. Defaults are `Games` for Steam, `Games` for Epic Games, and `Other` for unrecognized Start Menu entries. Recognized Start Menu apps are automatically categorized. You can customize the fallback groups independently:
 
 ~~~powershell
 python sync.py --steam-group "Steam Games" --epic-group "Epic Games" --apps-group "Utilities"
