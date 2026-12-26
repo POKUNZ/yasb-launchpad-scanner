@@ -205,10 +205,11 @@ After applying changes, open or refresh your YASB Launchpad as needed to see the
 - [x] Keep unknown or unmatched applications in the configurable `Other` fallback group.
 - [x] Add automated coverage for metadata matching and categorization.
 
-### Milestone 3 — Public Binary Release (Planned)
+### Milestone 3 — Public Binary Release (In Progress)
 - [ ] Complete the release-specific review of bundled Qt modules, plugins, and native dependencies.
-- [ ] Prepare the exact Qt corresponding-source package or a valid written-offer process.
-- [ ] Verify that users can replace the bundled Qt libraries with compatible modified builds.
+- [x] Automate retrieval and SHA-256 verification of the exact Qt 6.12.1 and Qt for Python (PySide6/Shiboken6) 6.12.1 source archives for tagged releases.
+- [ ] Review the corresponding-source package and all third-party notices for the exact release build.
+- [ ] Verify on a clean Windows machine that users can replace the bundled Qt libraries with compatible modified builds.
 - [ ] Finalize and publish the Windows installer and release assets.
 
 The source repository is public and contributions are welcome. Milestone 3 is intentionally left for future work and community contributions, especially licensing review, Windows testing, documentation, and release preparation. **No public Windows installer is available until its release requirements are complete.**
