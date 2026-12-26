@@ -15,18 +15,47 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements-build.txt
+
       - name: Install Python build dependencies
         run: python -m pip install -r requirements-build.txt
+
       - name: Build bundled desktop application
         run: python -m PyInstaller --clean --noconfirm YASBLaunchpadScanner.spec
+
+      - name: Run mandatory bundled dependency and license audit
+        shell: pwsh
+        run: ./packaging/audit-licenses.ps1
+
+      - name: Upload release license audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-release-license-audit
+          path: license-audit/
+          if-no-files-found: error
+          retention-days: 30
+
+      # Set this repository variable to "true" only after the exact Qt source
+      # package / valid written offer and LGPL replacement test are complete.
+      - name: Enforce Qt LGPL source and replacement readiness
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          QT_LGPL_SOURCE_BUNDLE_READY: ${{ vars.QT_LGPL_SOURCE_BUNDLE_READY }}
+        run: |
+          if ($env:QT_LGPL_SOURCE_BUNDLE_READY -ne "true") {
+            throw "Release blocked: Qt LGPL corresponding-source delivery and the replaceable-library test have not been approved. Complete the source package and replacement test, then set the QT_LGPL_SOURCE_BUNDLE_READY repository variable to true."
+          }
+
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
+
       - name: Build setup executable
         shell: pwsh
         run: |
@@ -34,6 +63,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path release | Out-Null
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$Version" "packaging/installer.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
@@ -41,8 +71,9 @@ jobs:
           path: release/YASB-Launchpad-Scanner-Setup.exe
           if-no-files-found: error
           retention-days: 14
+
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') && vars.QT_LGPL_SOURCE_BUNDLE_READY == 'true'
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
