@@ -49,7 +49,55 @@ jobs:
           QT_LGPL_REPLACEMENT_TEST_PASSED: ${{ vars.QT_LGPL_REPLACEMENT_TEST_PASSED }}
         run: |
           if ($env:QT_LGPL_REPLACEMENT_TEST_PASSED -ne "true") {
-            throw "Release blocked: the LGPL replaceable-Qt-library test has not been completed and approved. Complete the documented test on a clean Windows machine, then set QT_LGPL_REPLACEMENT_TEST_PASSED to true."
+            throw "Release blocked: the LGPL replaceable-Qt-library test has not been approved. Complete packaging/LGPL-REPLACEMENT-TEST.md, record the evidence, then set QT_LGPL_REPLACEMENT_TEST_PASSED to true."
+          }
+          $ReportPath = "packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md"
+          if (-not (Test-Path -LiteralPath $ReportPath)) {
+            throw "Release blocked: the LGPL replacement test report is missing."
+          }
+          $Report = Get-Content -LiteralPath $ReportPath -Raw
+          if ($Report -notmatch '(?m)^Status:\s*PASS\s*      # Tag builds include the exact upstream source archives for the Qt and
+      # Qt for Python runtime versions pinned by this project.
+      - name: Prepare and verify Qt corresponding-source archives
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: ./packaging/prepare-qt-source-bundle.ps1
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build setup executable
+        shell: pwsh
+        run: |
+          $Version = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "0.1.0-dev" }
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$Version" "packaging/installer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YASB-Launchpad-Scanner-Setup
+          path: release/YASB-Launchpad-Scanner-Setup.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') && vars.QT_LGPL_REPLACEMENT_TEST_PASSED == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release/YASB-Launchpad-Scanner-Setup.exe
+            release/qt-everywhere-src-6.12.1.tar.xz
+            release/pyside-setup-everywhere-src-6.12.1.tar.xz
+            release/QT-CORRESPONDING-SOURCE.md
+            LICENSE
+            THIRD-PARTY-NOTICES.md
+            licenses/LGPL-3.0-only.txt
+            licenses/GPL-3.0-only.txt
+) {
+            throw "Release blocked: the LGPL replacement test report is not marked Status: PASS."
           }
 
       # Tag builds include the exact upstream source archives for the Qt and
