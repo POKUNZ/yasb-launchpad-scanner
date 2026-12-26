@@ -55,10 +55,10 @@ $QtFiles = @($Files | Where-Object {
 $QtFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "qt-bundled-files.csv")
 
 $RequiredQtFiles = @(
-    "_internal\\PySide6\\Qt6Core.dll",
-    "_internal\\PySide6\\Qt6Gui.dll",
-    "_internal\\PySide6\\Qt6Widgets.dll",
-    "_internal\\PySide6\\plugins\\platforms\\qwindows.dll"
+    "_internal\PySide6\Qt6Core.dll",
+    "_internal\PySide6\Qt6Gui.dll",
+    "_internal\PySide6\Qt6Widgets.dll",
+    "_internal\PySide6\plugins\platforms\qwindows.dll"
 )
 $BundledPaths = @($Files | ForEach-Object { $_.RelativePath })
 foreach ($RequiredQt in $RequiredQtFiles) {
@@ -68,11 +68,11 @@ foreach ($RequiredQt in $RequiredQtFiles) {
 }
 
 $RequiredNotices = @(
-    "_internal\\LICENSE",
-    "_internal\\THIRD-PARTY-NOTICES.md",
-    "licenses\README.md",
-    "licenses\LGPL-3.0-only.txt",
-    "licenses\GPL-3.0-only.txt"
+    "_internal\LICENSE",
+    "_internal\THIRD-PARTY-NOTICES.md",
+    "_internal\licenses\README.md",
+    "_internal\licenses\LGPL-3.0-only.txt",
+    "_internal\licenses\GPL-3.0-only.txt"
 )
 foreach ($Required in $RequiredNotices) {
     $Path = Join-Path $DistDir $Required
