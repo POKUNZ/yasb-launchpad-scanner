@@ -165,7 +165,8 @@ Generated from the exact Windows build environment for this workflow run.
 - qt-bundled-files.csv: Qt/PySide/Shiboken-related files found in that output.
 - qt-native-binaries.csv: native Qt/PySide DLL, PYD, and EXE files found in that output.
 - pyinstaller-collection-map.json: original source paths, destination paths, and collection types for files PyInstaller adds to the frozen application.
-- native-binaries.csv: original source path, collection type, version metadata, Authenticode signature status/signer, and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.\n- windows-os-runtime-files.csv: any bundled Windows API-set forwarders or Universal CRT DLLs that require review for this Windows 10/11-only application.
+- native-binaries.csv: original source path, collection type, version metadata, Authenticode signature status/signer, and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
+- windows-os-runtime-files.csv: any bundled Windows API-set forwarders or Universal CRT DLLs that require review for this Windows 10/11-only application.
 
 The workflow checks that required notice files are present and selected unused Qt modules are absent. This is an inventory/release gate, not a legal compliance determination. Package metadata can be incomplete, and all native bundled components still require human review.
 "@ | Set-Content -Encoding utf8 (Join-Path $ReportDir "README.md")
