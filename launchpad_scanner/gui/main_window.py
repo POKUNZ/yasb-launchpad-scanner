@@ -219,7 +219,7 @@ class MainWindow(QMainWindow):
         controls_layout.addLayout(custom_group_row)
 
         recovery_row = QHBoxLayout()
-        self.reset_selected_groups_button = QPushButton("Reset selected")
+        self.reset_selected_groups_button = QPushButton("Reset checked groups")
         self.reset_selected_groups_button.setToolTip("Remove custom groups from checked, ready applications.")
         self.reset_selected_groups_button.clicked.connect(self.reset_selected_groups)
         self.reset_all_groups_button = QPushButton("Reset all custom groups")
@@ -502,7 +502,8 @@ class MainWindow(QMainWindow):
             return
         if not self._confirm_group_reset(
             "Reset selected groups?",
-            f"Remove custom grouping from {len(selected_rows)} selected application(s) and restore their automatic groups?\n\n"
+            f"Remove custom grouping from {len(selected_rows)} checked application(s) and restore their automatic groups?\n\n"
+            "Ready rows are pre-checked after scanning. Uncheck any applications you want to keep customized before continuing.\n\n"
             "This only changes Scanner preferences. Your YASB Launchpad configuration will not be modified.",
         ):
             return
