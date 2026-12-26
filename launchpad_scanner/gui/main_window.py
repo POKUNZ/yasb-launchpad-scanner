@@ -182,10 +182,20 @@ class MainWindow(QMainWindow):
         controls_layout.addLayout(source_row)
 
         group_row = QHBoxLayout()
-        group_row.addWidget(QLabel("Game group"))
-        self.group_edit = QLineEdit("Games")
-        self.group_edit.setMaximumWidth(220)
-        group_row.addWidget(self.group_edit)
+        group_row.addWidget(QLabel("Steam group"))
+        self.steam_group_edit = QLineEdit("Games")
+        self.steam_group_edit.setMaximumWidth(150)
+        group_row.addWidget(self.steam_group_edit)
+        group_row.addSpacing(12)
+        group_row.addWidget(QLabel("Epic group"))
+        self.epic_group_edit = QLineEdit("Games")
+        self.epic_group_edit.setMaximumWidth(150)
+        group_row.addWidget(self.epic_group_edit)
+        group_row.addSpacing(12)
+        group_row.addWidget(QLabel("Start Menu group"))
+        self.apps_group_edit = QLineEdit("Apps")
+        self.apps_group_edit.setMaximumWidth(150)
+        group_row.addWidget(self.apps_group_edit)
         group_row.addStretch(1)
         controls_layout.addLayout(group_row)
 
@@ -342,7 +352,9 @@ class MainWindow(QMainWindow):
         steam_dir = steam_root() if include_steam else Path("__scanner_disabled_steam__")
         epic_dir = DEFAULT_MANIFESTS if include_epic else Path("__scanner_disabled_epic__")
         start_folders = default_start_menu_folders() if include_apps else []
-        group = self.group_edit.text().strip() or "Games"
+        steam_group = self.steam_group_edit.text().strip() or "Games"
+        epic_group = self.epic_group_edit.text().strip() or "Games"
+        apps_group = self.apps_group_edit.text().strip() or "Apps"
 
         def task():
             return discover_apps(
@@ -350,7 +362,9 @@ class MainWindow(QMainWindow):
                 epic_dir=epic_dir,
                 start_menu_folders=start_folders,
                 include_start_menu=include_apps,
-                game_group=group,
+                steam_group=steam_group,
+                epic_group=epic_group,
+                apps_group=apps_group,
             )
 
         self._run_task(task, self._scan_complete)
