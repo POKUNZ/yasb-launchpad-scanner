@@ -2,13 +2,34 @@
 
 ## Current structure
 
-The project currently has three tracked files:
+- `sync.py` is the existing CLI entry point and currently contains the legacy discovery and write workflow.
+- `launchpad_scanner/core.py` now contains reusable, UI-independent configuration loading, title normalization, duplicate planning, and safe apply/write helpers.
+- `tests/test_core.py` covers the new core helpers.
+- `icons.ps1` extracts Windows icons from executable and shortcut files.
+- `requirements-dev.txt` declares the test dependency.
 
-- `sync.py` contains Steam library discovery, Epic manifest discovery, Start Menu shortcut discovery, duplicate detection, YASB configuration loading/writing, backup creation, CLI argument parsing, and orchestration.
-- `icons.ps1` extracts Windows icons from executable and shortcut files. Python invokes it through `extract_icons()`.
-- `.gitignore` excludes Python cache and local scratch folders.
+## Milestone 1 progress
 
-The CLI is protected by the `if __name__ == "__main__"` guard, so its functions can already be imported by another Python module without starting the command-line program.
+### Completed in the development branch
+
+1. Created the `feature/core-refactor` branch so work does not land directly on `main`.
+2. Added the initial architecture plan.
+3. Added reusable core primitives:
+   - YASB config path resolution;
+   - safe loading and validation of `apps.json`;
+   - normalized title matching;
+   - duplicate-aware, side-effect-free sync planning;
+   - backup-first, atomic JSON writing.
+4. Added automated tests for the core behavior.
+5. Improved the README with a friendly PowerShell quick start, development instructions, limitations, an explicit unofficial-project disclaimer, and a note that public visibility is not itself an open-source license.
+
+### Still to do
+
+1. Move Steam, Epic, and Start Menu discovery into dedicated scanner modules.
+2. Migrate the existing CLI to use the shared core without changing its arguments or behavior.
+3. Add tests for scanner parsing/filtering and CLI preview behavior.
+4. Verify the test suite and Windows-specific behavior on a real Windows machine.
+5. Begin the PySide6 Fluent-inspired GUI only after the shared core and CLI migration are stable.
 
 ## Existing behavior to preserve
 
@@ -20,24 +41,6 @@ The CLI is protected by the `if __name__ == "__main__"` guard, so its functions 
 - Preview-only is the default. Writing requires `--write`.
 - Existing `apps.json` is backed up before it is replaced.
 - Icon extraction remains a Windows PowerShell operation.
-- Existing CLI arguments and their behavior must remain compatible.
-
-## Refactoring direction
-
-The next implementation step is to separate the current orchestration into importable, UI-independent functions while keeping `sync.py` as the CLI entry point.
-
-Suggested boundaries:
-
-1. **Discovery** — Steam, Epic, and Start Menu scanning. Each scanner should return normalized records rather than printing or modifying YASB files.
-2. **Configuration** — locate, load, and validate the Launchpad `apps.json` file.
-3. **Planning** — compare discovered records with existing entries and produce a preview of additions and skipped duplicates.
-4. **Writing** — create backups, extract/copy icons, and atomically write the updated JSON only after explicit confirmation.
-5. **CLI** — parse arguments, call the shared functions, and render results in the terminal.
-6. **GUI** — later call the same shared functions; it must not duplicate scanner or file-writing logic.
-
-## GUI direction
-
-The selected direction is a Windows Fluent-inspired desktop interface using PySide6. The GUI should call the shared application layer and run potentially slow scans away from the UI thread. The first GUI milestone should provide scan, review/selection, and explicit apply actions.
 
 ## Safety and compatibility constraints
 
@@ -49,15 +52,6 @@ The selected direction is a Windows Fluent-inspired desktop interface using PySi
 - Keep the current CLI available.
 - Do not claim YASB 3.x compatibility. The current README documents the tool for YASB 2.x only, with the v2.1.0 format checked using fake data.
 
-## Verification plan
+## GUI direction
 
-Before GUI work, add automated tests for:
-
-- title normalization and duplicate detection;
-- parsing and filtering Start Menu shortcuts;
-- planning additions without writing files;
-- preview mode leaving files unchanged;
-- backup creation and safe JSON replacement;
-- malformed JSON preventing writes.
-
-Windows-specific Steam/Epic discovery and PowerShell icon extraction still require verification on a real Windows machine.
+The selected direction is a Windows Fluent-inspired desktop interface using PySide6. The GUI will call the shared application layer; it must not duplicate scanner or file-writing logic. Potentially slow scans will run away from the UI thread. The first GUI milestone should provide scan, review/selection, and explicit apply actions.
