@@ -11,8 +11,8 @@ python -m pip inspect --local | Set-Content -Encoding utf8 (Join-Path $ReportDir
 
 Write-Host "Recording package license metadata..."
 python -m pip install pip-licenses
-python -m piplicenses --format=json --with-urls --output-file (Join-Path $ReportDir "python-package-licenses.json")
-python -m piplicenses --format=markdown --with-urls --output-file (Join-Path $ReportDir "python-package-licenses.md")
+pip-licenses --format=json --with-urls --output-file (Join-Path $ReportDir "python-package-licenses.json")
+pip-licenses --format=markdown --with-urls --output-file (Join-Path $ReportDir "python-package-licenses.md")
 
 $DistDir = Join-Path $Root "dist\YASBLaunchpadScanner"
 if (-not (Test-Path $DistDir)) {
@@ -34,7 +34,7 @@ $LicenseFiles = $Files | Where-Object {
 $LicenseFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "bundled-license-files.csv")
 
 $QtFiles = $Files | Where-Object {
-    $_.RelativePath -match '(?i)(PySide6|shiboken|Qt6|/plugins/|platforms/)'
+    $_.RelativePath -match '(?i)(PySide6|shiboken|Qt6|[/\\\\]plugins[/\\\\]|platforms[/\\\\])'
 }
 $QtFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "qt-bundled-files.csv")
 
