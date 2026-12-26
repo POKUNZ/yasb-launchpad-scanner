@@ -46,6 +46,7 @@ jobs:
         run: ./packaging/audit-licenses.ps1
 
       - name: Upload audit snapshot
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: windows-license-audit
