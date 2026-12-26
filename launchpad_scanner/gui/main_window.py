@@ -39,8 +39,8 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("YASB Launchpad Scanner")
-        self.resize(1160, 760)
-        self.setMinimumSize(920, 620)
+        self.resize(1240, 820)
+        self.setMinimumSize(980, 680)
         self.config_dir = default_config_dir()
         self.discovered = []
         self.worker = None
@@ -53,10 +53,10 @@ class MainWindow(QMainWindow):
 
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(220)
+        sidebar.setFixedWidth(238)
         side = QVBoxLayout(sidebar)
-        side.setContentsMargins(16, 22, 16, 18)
-        side.setSpacing(8)
+        side.setContentsMargins(20, 28, 20, 22)
+        side.setSpacing(10)
 
         brand = QLabel("Launchpad")
         brand.setObjectName("brand")
@@ -64,7 +64,7 @@ class MainWindow(QMainWindow):
         subtitle = QLabel("YASB companion utility")
         subtitle.setObjectName("muted")
         side.addWidget(subtitle)
-        side.addSpacing(22)
+        side.addSpacing(28)
 
         self.stack = QStackedWidget()
         self.pages = [
@@ -73,7 +73,7 @@ class MainWindow(QMainWindow):
             self._backups_page(),
             self._settings_page(),
         ]
-        labels = ["⌂   Overview", "▦   Library scanner", "◷   Backups", "⚙   Settings"]
+        labels = ["⌂    Overview", "▤    Library scanner", "⟲    Backups", "⚙    Settings"]
         self.nav_buttons = []
         for index, label in enumerate(labels):
             button = QPushButton(label)
@@ -99,8 +99,8 @@ class MainWindow(QMainWindow):
         frame = QFrame()
         frame.setObjectName("card")
         layout = QVBoxLayout(frame)
-        layout.setContentsMargins(18, 16, 18, 16)
-        layout.setSpacing(8)
+        layout.setContentsMargins(21, 19, 21, 19)
+        layout.setSpacing(10)
         heading = QLabel(title)
         heading.setStyleSheet("font-size: 12pt; font-weight: 600;")
         layout.addWidget(heading)
@@ -113,6 +113,8 @@ class MainWindow(QMainWindow):
 
     def _page_header(self, title: str, subtitle: str):
         layout = QVBoxLayout()
+        layout.setContentsMargins(32, 30, 32, 30)
+        layout.setSpacing(9)
         heading = QLabel(title)
         heading.setObjectName("pageTitle")
         detail = QLabel(subtitle)
