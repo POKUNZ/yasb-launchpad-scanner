@@ -1,7 +1,9 @@
 """Fluent-inspired desktop interface for scanning and managing Launchpad entries."""
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime
+import json
 import os
 from pathlib import Path
 import shutil
@@ -199,6 +201,18 @@ class MainWindow(QMainWindow):
         group_row.addStretch(1)
         controls_layout.addLayout(group_row)
 
+        custom_group_row = QHBoxLayout()
+        custom_group_row.addWidget(QLabel("Custom group"))
+        self.custom_group_edit = QLineEdit()
+        self.custom_group_edit.setPlaceholderText("Type a group name, e.g. Social or Utilities")
+        self.custom_group_edit.setMaximumWidth(330)
+        custom_group_row.addWidget(self.custom_group_edit)
+        self.assign_group_button = QPushButton("Assign to checked apps")
+        self.assign_group_button.clicked.connect(self.assign_group_to_selected)
+        custom_group_row.addWidget(self.assign_group_button)
+        custom_group_row.addStretch(1)
+        controls_layout.addLayout(custom_group_row)
+
         action_row = QHBoxLayout()
         self.scan_button = QPushButton("Scan libraries")
         self.scan_button.setObjectName("primary")
@@ -228,6 +242,7 @@ class MainWindow(QMainWindow):
         header.setSectionResizeMode(2, QHeaderView.ResizeToContents)
         header.setSectionResizeMode(3, QHeaderView.ResizeToContents)
         header.setSectionResizeMode(4, QHeaderView.ResizeToContents)
+        self.results.cellChanged.connect(self._result_cell_changed)
         layout.addWidget(self.results, 1)
         page.setLayout(layout)
         page.setObjectName("content")
@@ -355,8 +370,11 @@ class MainWindow(QMainWindow):
         steam_group = self.steam_group_edit.text().strip() or "Games"
         epic_group = self.epic_group_edit.text().strip() or "Games"
         apps_group = self.apps_group_edit.text().strip() or "Apps"
+        self.preferences.setValue("groups/steam", steam_group)
+        self.preferences.setValue("groups/epic", epic_group)
+        self.preferences.setValue("groups/apps", apps_group)
 
-        def task():
+        def task()
             return discover_apps(
                 steam_dir=steam_dir,
                 epic_dir=epic_dir,
@@ -370,7 +388,9 @@ class MainWindow(QMainWindow):
         self._run_task(task, self._scan_complete)
 
     def _scan_complete(self, discovered):
-        self.discovered = discovered
+        overrides = self._load_app_group_overrides()
+        self.discovered = [replace(app, group=overrides.get(app.path, app.group)) for app in discovered]
+        discovered = self.discovered
         try:
             existing = load_apps(launchpad_file(self.config_dir))
         except ConfigError as exc:
@@ -379,6 +399,7 @@ class MainWindow(QMainWindow):
         plan = plan_sync(existing, discovered)
         duplicate_keys = {(item.title, item.path) for item in plan.duplicates}
 
+        self.results.blockSignals(True)
         self.results.setRowCount(0)
         for app in discovered:
             row = self.results.rowCount()
@@ -395,12 +416,61 @@ class MainWindow(QMainWindow):
                 "Epic Games" if app.path.startswith("com.epicgames.") else "Start Menu"
             )
             self.results.setItem(row, 2, QTableWidgetItem(source))
-            self.results.setItem(row, 3, QTableWidgetItem(app.group))
+            group_item = QTableWidgetItem(app.group)
+            group_item.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable | Qt.ItemIsEditable)
+            self.results.setItem(row, 3, group_item)
             self.results.setItem(row, 4, QTableWidgetItem("Already added" if duplicate else "Ready"))
+        self.results.blockSignals(False)
         self.scan_status.setText(
             f"Found {len(discovered)} item(s) · {plan.addition_count} new · {len(plan.duplicates)} already present"
         )
         self.apply_button.setEnabled(plan.addition_count > 0)
+
+
+    def _load_app_group_overrides(self) -> dict[str, str]:
+        raw = self.preferences.value("groups/app_overrides", "{}")
+        try:
+            values = json.loads(raw) if isinstance(raw, str) else {}
+        except (TypeError, json.JSONDecodeError):
+            return {}
+        return values if isinstance(values, dict) else {}
+
+    def _save_app_group_override(self, app):
+        overrides = self._load_app_group_overrides()
+        overrides[app.path] = app.group
+        self.preferences.setValue("groups/app_overrides", json.dumps(overrides, ensure_ascii=False))
+
+    def _result_cell_changed(self, row: int, column: int):
+        if column != 3 or row < 0 or row >= len(self.discovered):
+            return
+        item = self.results.item(row, 3)
+        group = item.text().strip() if item else ""
+        if not group:
+            group = "Apps"
+            self.results.blockSignals(True)
+            item.setText(group)
+            self.results.blockSignals(False)
+        self.discovered[row] = replace(self.discovered[row], group=group)
+        self._save_app_group_override(self.discovered[row])
+
+    def assign_group_to_selected(self):
+        group = self.custom_group_edit.text().strip()
+        if not group:
+            QMessageBox.information(self, "Group name required", "Type a group name first.")
+            return
+        changed = 0
+        self.results.blockSignals(True)
+        for row, app in enumerate(self.discovered):
+            check = self.results.item(row, 0)
+            status = self.results.item(row, 4)
+            if check and check.checkState() == Qt.Checked and status and status.text() == "Ready":
+                self.results.item(row, 3).setText(group)
+                self.discovered[row] = replace(app, group=group)
+                self._save_app_group_override(self.discovered[row])
+                changed += 1
+        self.results.blockSignals(False)
+        self.scan_status.setText(f"Assigned group '{group}' to {changed} selected app(s).")
+        self.custom_group_edit.clear()
 
     def apply_selected(self):
         selected = []
