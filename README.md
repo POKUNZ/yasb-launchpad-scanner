@@ -209,7 +209,7 @@ After applying changes, open or refresh your YASB Launchpad as needed to see the
 - [ ] Complete the release-specific review of bundled Qt modules, plugins, and native dependencies.
 - [x] Automate retrieval and SHA-256 verification of the exact Qt 6.12.1 and Qt for Python (PySide6/Shiboken6) 6.12.1 source archives for tagged releases.
 - [ ] Review the corresponding-source package and all third-party notices for the exact release build.
-- [ ] Verify on a clean Windows machine that users can replace the bundled Qt libraries with compatible modified builds.
+- [ ] Verify on a clean Windows machine that users can replace the bundled Qt libraries with compatible modified builds, following the [LGPL replacement test procedure](packaging/LGPL-REPLACEMENT-TEST.md) and recording the result in the [test report](packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md).
 - [ ] Finalize and publish the Windows installer and release assets.
 
 The source repository is public and contributions are welcome. Milestone 3 is intentionally left for future work and community contributions, especially licensing review, Windows testing, documentation, and release preparation. **No public Windows installer is available until its release requirements are complete.**
