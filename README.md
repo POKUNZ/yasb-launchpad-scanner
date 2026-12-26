@@ -103,11 +103,13 @@ python sync.py --apps --only Discord Steam
 python sync.py --apps --exclude UnwantedApp AnotherApp
 ~~~
 
-Games are placed in the `Games` group by default. Change the group name with:
+Each scan source can use its own Launchpad group. Defaults are `Games` for Steam, `Games` for Epic Games, and `Apps` for Start Menu entries. You can customize them independently:
 
 ~~~powershell
-python sync.py --group "My Games"
+python sync.py --steam-group "Steam Games" --epic-group "Epic Games" --apps-group "Utilities"
 ~~~
+
+The legacy `--group` option remains available as a shared default for Steam and Epic games. Run `python sync.py --help` to see all available options.
 
 Run `python sync.py --help` to see all available options.
 
@@ -138,6 +140,19 @@ After applying changes, open or refresh your YASB Launchpad as needed to see the
 - Start Menu discovery currently relies on shortcuts and does not include every Microsoft Store app.
 - The project currently targets YASB 2.x and does not claim compatibility with YASB 3.x.
 - The project is still evolving. If you encounter an issue, please report it with the relevant error message and steps to reproduce.
+
+## Contributing
+
+Contributions, bug reports, documentation improvements, and feature suggestions are welcome. If you would like to help:
+
+1. Check the existing [issues](https://github.com/POKUNZ/yasb-launchpad-scanner/issues) first, or open one to discuss a substantial change.
+2. Fork the repository and create a focused branch for your change.
+3. Follow the development setup below and run the test suite.
+4. Open a [Pull Request](https://github.com/POKUNZ/yasb-launchpad-scanner/pulls) against `feature/core-refactor` for review. Explain what changed, why it is useful, and how you tested it.
+
+Small, focused pull requests are easier to review. Please avoid unrelated formatting changes, include tests for bug fixes or new behavior where practical, and keep the unofficial-project disclaimer intact. By submitting a contribution, you agree that it may be reviewed and considered for inclusion in this project; this is not a transfer of copyright.
+
+> **License status:** This repository does not have an open-source license yet. Until a license is selected and added, the code is not granted general permission for reuse, redistribution, or modification. We welcome discussion and proposed contributions, but please do not assume that a public repository is automatically open source.
 
 ## Development
 
