@@ -6,7 +6,11 @@ a = Analysis(
     [str(ROOT / "run_gui.py")],
     pathex=[str(ROOT)],
     binaries=[],
-    datas=[(str(ROOT / "icons.ps1"), ".")],
+    datas=[
+        (str(ROOT / "icons.ps1"), "."),
+        (str(ROOT / "LICENSE"), "."),
+        (str(ROOT / "THIRD-PARTY-NOTICES.md"), "."),
+    ],
     hiddenimports=collect_submodules("PySide6"),
     hookspath=[],
     hooksconfig={},
