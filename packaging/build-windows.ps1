@@ -11,18 +11,8 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements-build.txt
 
 Write-Host "Building desktop application..."
-# PyInstaller resolves native DLL dependencies using PATH. Do not let unrelated
-# Java/JDK directories contribute Windows API-set or UCRT DLLs to this bundle.
-$OriginalPath = $env:PATH
-try {
-    $env:PATH = (($env:PATH -split ';') | Where-Object {
-        $_ -notmatch '(?i)(\\Java\\|\\jdk[^\\]*\\|\\jre[^\\]*\\|Java_Temurin)'
-    }) -join ';'
-    python -m PyInstaller --clean --noconfirm YASBLaunchpadScanner.spec
-    if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed with exit code $LASTEXITCODE" }
-} finally {
-    $env:PATH = $OriginalPath
-}
+python -m PyInstaller --clean --noconfirm YASBLaunchpadScanner.spec
+if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed with exit code $LASTEXITCODE" }
 
 Write-Host "Auditing the exact frozen application bundle..."
 & (Join-Path $PSScriptRoot "audit-licenses.ps1")
