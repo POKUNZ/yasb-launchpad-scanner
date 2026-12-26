@@ -173,3 +173,36 @@ QMessageBox {
     background: #1e1e2e;
 }
 """
+# Catppuccin Latte is the light counterpart to the default Mocha palette.
+_LATTE_COLORS = {
+    "#cdd6f4": "#4c4f69",
+    "#1e1e2e": "#eff1f5",
+    "#181825": "#e6e9ef",
+    "#313244": "#ccd0da",
+    "#a6adc8": "#6c6f85",
+    "#242436": "#e6e9ef",
+    "#45475a": "#bcc0cc",
+    "#3b3d50": "#dce0e8",
+    "#6c7086": "#8c8fa1",
+    "#242e43": "#dce0e8",
+    "#313f59": "#bcc0cc",
+    "#b4d0ff": "#7287fd",
+    "#74a8f5": "#1e66f5",
+    "#29364e": "#dce0e8",
+    "#1b1b2b": "#e6e9ef",
+    "#585b70": "#8c8fa1",
+    "#11111b": "#dce0e8",
+    "#89b4fa": "#1e66f5",
+}
+LATTE_STYLE = APP_STYLE
+for _dark, _light in _LATTE_COLORS.items():
+    LATTE_STYLE = LATTE_STYLE.replace(_dark, _light)
+
+
+def stylesheet_for(mode: str, system_is_dark: bool = True) -> str:
+    """Return the Catppuccin stylesheet for Dark, Light, or System mode."""
+    if mode == "Light":
+        return LATTE_STYLE
+    if mode == "System" and not system_is_dark:
+        return LATTE_STYLE
+    return APP_STYLE
