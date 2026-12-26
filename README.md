@@ -172,14 +172,14 @@ After applying changes, open or refresh your YASB Launchpad as needed to see the
 - Invalid or malformed configuration data is rejected rather than overwritten.
 - Review the preview before applying changes. You remain in control of what gets added.
 
-## Current limitations
+## Current Limitations
 
-- Icon extraction is best effort; some entries may not have an icon.
-- The scanner currently adds selected entries; it does not automatically remove games or apps that have been uninstalled.
-- Automatic categorization uses a maintained set of product-name and Start Menu folder rules; uncommon or newly released apps may be placed in `Other` until a matching rule is added.
-- Start Menu discovery currently relies on shortcuts and does not include every Microsoft Store app.
-- The project currently targets YASB 2.x and does not claim compatibility with YASB 3.x.
-- The project is still evolving. If you encounter an issue, please report it with the relevant error message and steps to reproduce.
+- **Icon extraction is best effort.** Some discovered applications may not have an available icon.
+- **No automatic removal of uninstalled applications.** The scanner currently focuses on discovering and adding selected entries. It does not automatically remove Launchpad entries for games or applications that have been uninstalled.
+- **Automatic categorization is rule-based.** The scanner uses maintained product-name rules, Start Menu folder names, and available Windows uninstall-registry metadata to determine application categories. It works offline and does not use AI or cloud-based recognition.
+- **Registry metadata is enrichment only.** Installed-app metadata is matched against existing Start Menu shortcuts using normalized display names. Registry entries do not independently create application entries, and unmatched applications may fall back to `Other`.
+- **Start Menu discovery relies on shortcuts.** Applications without discoverable Start Menu shortcuts, including some Microsoft Store applications, may not be detected.
+- **YASB compatibility.** The project currently targets YASB 2.x. Compatibility with YASB 3.x has not been verified.
 
 ## Project roadmap
 
