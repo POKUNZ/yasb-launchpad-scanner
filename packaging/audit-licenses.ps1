@@ -109,6 +109,604 @@ $NativeFiles = @(Get-ChildItem -LiteralPath $DistDir -Recurse -File | Where-Obje
 })
 $NativeFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "native-binaries.csv")
 
+$BundledVcRuntimeFiles = @($NativeFiles | Where-Object {
+    $_.RelativePath -match '(?i)(^|[\\/])(msvcp140[^\\/]*|vcruntime140[^\\/]*|concrt140)\.dll and API-set forwarders through the
+# operating system. These files should not be copied from unrelated PATH
+# entries (for example, a JDK) into the application bundle.
+$WindowsOsRuntimeFiles = @($NativeFiles | Where-Object { $_.RelativePath -match '(?i)api-ms-win-' -or $_.RelativePath -match '(?i)ucrtbase\.dll' })
+$WindowsOsRuntimeFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "windows-os-runtime-files.csv")
+if ($WindowsOsRuntimeFiles.Count -gt 0) {
+    Write-Warning "Unexpected app-local Windows API-set/UCRT files were found. Review windows-os-runtime-files.csv and their recorded source paths."
+}
+
+$UnmappedNativeFiles = @($NativeFiles | Where-Object { $_.SourcePath -eq "UNMAPPED" })
+if ($UnmappedNativeFiles.Count -gt 0) {
+    Write-Warning "$($UnmappedNativeFiles.Count) native binary source path(s) could not be uniquely mapped. Review native-binaries.csv before release."
+}
+
+$BundledPaths = @($Files | ForEach-Object { $_.RelativePath })
+$RequiredQtFiles = @(
+    "_internal\PySide6\Qt6Core.dll",
+    "_internal\PySide6\Qt6Gui.dll",
+    "_internal\PySide6\Qt6Widgets.dll",
+    "_internal\PySide6\plugins\platforms\qwindows.dll"
+)
+foreach ($RequiredQt in $RequiredQtFiles) {
+    if ($RequiredQt -notin $BundledPaths) {
+        throw "Expected Qt runtime component is missing from the frozen application: $RequiredQt"
+    }
+}
+
+$RequiredNotices = @(
+    "_internal\LICENSE",
+    "_internal\THIRD-PARTY-NOTICES.md",
+    "_internal\licenses\README.md",
+    "_internal\licenses\LGPL-3.0-only.txt",
+    "_internal\licenses\Apache-2.0.txt",
+    "_internal\licenses\BSL-1.0.txt",
+    "_internal\licenses\MESA-LLVMPipe-NOTICE.md",
+    "_internal\licenses\GPL-3.0-only.txt"
+)
+foreach ($Required in $RequiredNotices) {
+    $Path = Join-Path $DistDir $Required
+    if (-not (Test-Path -LiteralPath $Path)) {
+        throw "Required license notice is missing from the frozen application: $Required"
+    }
+}
+
+# These components are not intended to be used by the application. If they
+# appear in the frozen output, stop and review PyInstaller collection behavior.
+$UnexpectedPatterns = '(?i)(WebEngine|Qt6Pdf|QtPdf|Qt3D|QtCharts|QtDataVisualization|QtMultimedia|QtQuick|QtQml|QtDesigner|[/\\]qml[/\\]|[/\\]designer[/\\])'
+$UnexpectedQt = @($QtFiles | Where-Object { $_.RelativePath -match $UnexpectedPatterns })
+if ($UnexpectedQt.Count -gt 0) {
+    $UnexpectedQt | Select-Object -First 50 | Format-Table -AutoSize | Out-String | Write-Host
+    throw "Unexpected optional Qt components were bundled. Review qt-bundled-files.csv before distribution."
+}
+
+@"
+# Windows license audit snapshot
+
+Generated from the exact Windows build environment for this workflow run.
+
+- pip-freeze.txt and pip-inspect.json: complete resolved build environment.
+- python-package-licenses.json and .md: all installed package license metadata, including build/test tooling.
+- runtime-package-licenses.json: PySide6 Essentials and Shiboken runtime package metadata.
+- bundled-files.csv: files collected into the PyInstaller output.
+- bundled-license-files.csv: likely license/notice files found in that output.
+- qt-bundled-files.csv: Qt/PySide/Shiboken-related files found in that output.
+- qt-native-binaries.csv: native Qt/PySide DLL, PYD, and EXE files found in that output.
+- pyinstaller-collection-map.json: original source paths, destination paths, and collection types for files PyInstaller adds to the frozen application.
+- native-binaries.csv: original source path, collection type, version metadata, Authenticode signature status/signer, and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
+- windows-os-runtime-files.csv: any bundled Windows API-set forwarders or Universal CRT DLLs that require review for this Windows 10/11-only application.
+
+The workflow checks that required notice files are present and selected unused Qt modules are absent. This is an inventory/release gate, not a legal compliance determination. Package metadata can be incomplete, and all native bundled components still require human review.
+"@ | Set-Content -Encoding utf8 (Join-Path $ReportDir "README.md")
+
+Write-Host "License audit snapshot created at $ReportDir"
+ -or
+    $_.RelativePath -match '(?i)(^|[\\/])ucrtbase\.dll
+$RequiredQtFiles = @(
+    "_internal\PySide6\Qt6Core.dll",
+    "_internal\PySide6\Qt6Gui.dll",
+    "_internal\PySide6\Qt6Widgets.dll",
+    "_internal\PySide6\plugins\platforms\qwindows.dll"
+)
+foreach ($RequiredQt in $RequiredQtFiles) {
+    if ($RequiredQt -notin $BundledPaths) {
+        throw "Expected Qt runtime component is missing from the frozen application: $RequiredQt"
+    }
+}
+
+$RequiredNotices = @(
+    "_internal\LICENSE",
+    "_internal\THIRD-PARTY-NOTICES.md",
+    "_internal\licenses\README.md",
+    "_internal\licenses\LGPL-3.0-only.txt",
+    "_internal\licenses\Apache-2.0.txt",
+    "_internal\licenses\BSL-1.0.txt",
+    "_internal\licenses\MESA-LLVMPipe-NOTICE.md",
+    "_internal\licenses\GPL-3.0-only.txt"
+)
+foreach ($Required in $RequiredNotices) {
+    $Path = Join-Path $DistDir $Required
+    if (-not (Test-Path -LiteralPath $Path)) {
+        throw "Required license notice is missing from the frozen application: $Required"
+    }
+}
+
+# These components are not intended to be used by the application. If they
+# appear in the frozen output, stop and review PyInstaller collection behavior.
+$UnexpectedPatterns = '(?i)(WebEngine|Qt6Pdf|QtPdf|Qt3D|QtCharts|QtDataVisualization|QtMultimedia|QtQuick|QtQml|QtDesigner|[/\\]qml[/\\]|[/\\]designer[/\\])'
+$UnexpectedQt = @($QtFiles | Where-Object { $_.RelativePath -match $UnexpectedPatterns })
+if ($UnexpectedQt.Count -gt 0) {
+    $UnexpectedQt | Select-Object -First 50 | Format-Table -AutoSize | Out-String | Write-Host
+    throw "Unexpected optional Qt components were bundled. Review qt-bundled-files.csv before distribution."
+}
+
+@"
+# Windows license audit snapshot
+
+Generated from the exact Windows build environment for this workflow run.
+
+- pip-freeze.txt and pip-inspect.json: complete resolved build environment.
+- python-package-licenses.json and .md: all installed package license metadata, including build/test tooling.
+- runtime-package-licenses.json: PySide6 Essentials and Shiboken runtime package metadata.
+- bundled-files.csv: files collected into the PyInstaller output.
+- bundled-license-files.csv: likely license/notice files found in that output.
+- qt-bundled-files.csv: Qt/PySide/Shiboken-related files found in that output.
+- qt-native-binaries.csv: native Qt/PySide DLL, PYD, and EXE files found in that output.
+- pyinstaller-collection-map.json: original source paths, destination paths, and collection types for files PyInstaller adds to the frozen application.
+- native-binaries.csv: original source path, collection type, version metadata, Authenticode signature status/signer, and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
+
+The workflow checks that required notice files are present and selected unused Qt modules are absent. This is an inventory/release gate, not a legal compliance determination. Package metadata can be incomplete, and all native bundled components still require human review.
+"@ | Set-Content -Encoding utf8 (Join-Path $ReportDir "README.md")
+
+Write-Host "License audit snapshot created at $ReportDir"
+
+})
+$WindowsOsRuntimeFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "windows-os-runtime-files.csv")
+if ($WindowsOsRuntimeFiles.Count -gt 0) {
+    Write-Warning "Unexpected app-local Windows API-set/UCRT files were found. Review windows-os-runtime-files.csv and their recorded source paths."
+}
+
+$UnmappedNativeFiles = @($NativeFiles | Where-Object { $_.SourcePath -eq "UNMAPPED" })
+if ($UnmappedNativeFiles.Count -gt 0) {
+    Write-Warning "$($UnmappedNativeFiles.Count) native binary source path(s) could not be uniquely mapped. Review native-binaries.csv before release."
+}
+
+$BundledPaths = @($Files | ForEach-Object { $_.RelativePath })
+$RequiredQtFiles = @(
+    "_internal\PySide6\Qt6Core.dll",
+    "_internal\PySide6\Qt6Gui.dll",
+    "_internal\PySide6\Qt6Widgets.dll",
+    "_internal\PySide6\plugins\platforms\qwindows.dll"
+)
+foreach ($RequiredQt in $RequiredQtFiles) {
+    if ($RequiredQt -notin $BundledPaths) {
+        throw "Expected Qt runtime component is missing from the frozen application: $RequiredQt"
+    }
+}
+
+$RequiredNotices = @(
+    "_internal\LICENSE",
+    "_internal\THIRD-PARTY-NOTICES.md",
+    "_internal\licenses\README.md",
+    "_internal\licenses\LGPL-3.0-only.txt",
+    "_internal\licenses\Apache-2.0.txt",
+    "_internal\licenses\BSL-1.0.txt",
+    "_internal\licenses\MESA-LLVMPipe-NOTICE.md",
+    "_internal\licenses\GPL-3.0-only.txt"
+)
+foreach ($Required in $RequiredNotices) {
+    $Path = Join-Path $DistDir $Required
+    if (-not (Test-Path -LiteralPath $Path)) {
+        throw "Required license notice is missing from the frozen application: $Required"
+    }
+}
+
+# These components are not intended to be used by the application. If they
+# appear in the frozen output, stop and review PyInstaller collection behavior.
+$UnexpectedPatterns = '(?i)(WebEngine|Qt6Pdf|QtPdf|Qt3D|QtCharts|QtDataVisualization|QtMultimedia|QtQuick|QtQml|QtDesigner|[/\\]qml[/\\]|[/\\]designer[/\\])'
+$UnexpectedQt = @($QtFiles | Where-Object { $_.RelativePath -match $UnexpectedPatterns })
+if ($UnexpectedQt.Count -gt 0) {
+    $UnexpectedQt | Select-Object -First 50 | Format-Table -AutoSize | Out-String | Write-Host
+    throw "Unexpected optional Qt components were bundled. Review qt-bundled-files.csv before distribution."
+}
+
+@"
+# Windows license audit snapshot
+
+Generated from the exact Windows build environment for this workflow run.
+
+- pip-freeze.txt and pip-inspect.json: complete resolved build environment.
+- python-package-licenses.json and .md: all installed package license metadata, including build/test tooling.
+- runtime-package-licenses.json: PySide6 Essentials and Shiboken runtime package metadata.
+- bundled-files.csv: files collected into the PyInstaller output.
+- bundled-license-files.csv: likely license/notice files found in that output.
+- qt-bundled-files.csv: Qt/PySide/Shiboken-related files found in that output.
+- qt-native-binaries.csv: native Qt/PySide DLL, PYD, and EXE files found in that output.
+- pyinstaller-collection-map.json: original source paths, destination paths, and collection types for files PyInstaller adds to the frozen application.
+- native-binaries.csv: original source path, collection type, version metadata, Authenticode signature status/signer, and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
+
+The workflow checks that required notice files are present and selected unused Qt modules are absent. This is an inventory/release gate, not a legal compliance determination. Package metadata can be incomplete, and all native bundled components still require human review.
+"@ | Set-Content -Encoding utf8 (Join-Path $ReportDir "README.md")
+
+Write-Host "License audit snapshot created at $ReportDir"
+ -or
+    $_.RelativePath -match '(?i)(^|[\\/])ucrtbase\.dll$RequiredQtFiles = @(
+    "_internal\PySide6\Qt6Core.dll",
+    "_internal\PySide6\Qt6Gui.dll",
+    "_internal\PySide6\Qt6Widgets.dll",
+    "_internal\PySide6\plugins\platforms\qwindows.dll"
+)
+foreach ($RequiredQt in $RequiredQtFiles) {
+    if ($RequiredQt -notin $BundledPaths) {
+        throw "Expected Qt runtime component is missing from the frozen application: $RequiredQt"
+    }
+}
+
+$RequiredNotices = @(
+    "_internal\LICENSE",
+    "_internal\THIRD-PARTY-NOTICES.md",
+    "_internal\licenses\README.md",
+    "_internal\licenses\LGPL-3.0-only.txt",
+    "_internal\licenses\Apache-2.0.txt",
+    "_internal\licenses\BSL-1.0.txt",
+    "_internal\licenses\MESA-LLVMPipe-NOTICE.md",
+    "_internal\licenses\GPL-3.0-only.txt"
+)
+foreach ($Required in $RequiredNotices) {
+    $Path = Join-Path $DistDir $Required
+    if (-not (Test-Path -LiteralPath $Path)) {
+        throw "Required license notice is missing from the frozen application: $Required"
+    }
+}
+
+# These components are not intended to be used by the application. If they
+# appear in the frozen output, stop and review PyInstaller collection behavior.
+$UnexpectedPatterns = '(?i)(WebEngine|Qt6Pdf|QtPdf|Qt3D|QtCharts|QtDataVisualization|QtMultimedia|QtQuick|QtQml|QtDesigner|[/\\]qml[/\\]|[/\\]designer[/\\])'
+$UnexpectedQt = @($QtFiles | Where-Object { $_.RelativePath -match $UnexpectedPatterns })
+if ($UnexpectedQt.Count -gt 0) {
+    $UnexpectedQt | Select-Object -First 50 | Format-Table -AutoSize | Out-String | Write-Host
+    throw "Unexpected optional Qt components were bundled. Review qt-bundled-files.csv before distribution."
+}
+
+@"
+# Windows license audit snapshot
+
+Generated from the exact Windows build environment for this workflow run.
+
+- pip-freeze.txt and pip-inspect.json: complete resolved build environment.
+- python-package-licenses.json and .md: all installed package license metadata, including build/test tooling.
+- runtime-package-licenses.json: PySide6 Essentials and Shiboken runtime package metadata.
+- bundled-files.csv: files collected into the PyInstaller output.
+- bundled-license-files.csv: likely license/notice files found in that output.
+- qt-bundled-files.csv: Qt/PySide/Shiboken-related files found in that output.
+- qt-native-binaries.csv: native Qt/PySide DLL, PYD, and EXE files found in that output.
+- pyinstaller-collection-map.json: original source paths, destination paths, and collection types for files PyInstaller adds to the frozen application.
+- native-binaries.csv: original source path, collection type, version metadata, Authenticode signature status/signer, and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
+- windows-os-runtime-files.csv: any bundled Windows API-set forwarders or Universal CRT DLLs that require review for this Windows 10/11-only application.
+
+The workflow checks that required notice files are present and selected unused Qt modules are absent. This is an inventory/release gate, not a legal compliance determination. Package metadata can be incomplete, and all native bundled components still require human review.
+"@ | Set-Content -Encoding utf8 (Join-Path $ReportDir "README.md")
+
+Write-Host "License audit snapshot created at $ReportDir"
+ -or
+    $_.RelativePath -match '(?i)(^|[\\/])ucrtbase\.dll
+$RequiredQtFiles = @(
+    "_internal\PySide6\Qt6Core.dll",
+    "_internal\PySide6\Qt6Gui.dll",
+    "_internal\PySide6\Qt6Widgets.dll",
+    "_internal\PySide6\plugins\platforms\qwindows.dll"
+)
+foreach ($RequiredQt in $RequiredQtFiles) {
+    if ($RequiredQt -notin $BundledPaths) {
+        throw "Expected Qt runtime component is missing from the frozen application: $RequiredQt"
+    }
+}
+
+$RequiredNotices = @(
+    "_internal\LICENSE",
+    "_internal\THIRD-PARTY-NOTICES.md",
+    "_internal\licenses\README.md",
+    "_internal\licenses\LGPL-3.0-only.txt",
+    "_internal\licenses\Apache-2.0.txt",
+    "_internal\licenses\BSL-1.0.txt",
+    "_internal\licenses\MESA-LLVMPipe-NOTICE.md",
+    "_internal\licenses\GPL-3.0-only.txt"
+)
+foreach ($Required in $RequiredNotices) {
+    $Path = Join-Path $DistDir $Required
+    if (-not (Test-Path -LiteralPath $Path)) {
+        throw "Required license notice is missing from the frozen application: $Required"
+    }
+}
+
+# These components are not intended to be used by the application. If they
+# appear in the frozen output, stop and review PyInstaller collection behavior.
+$UnexpectedPatterns = '(?i)(WebEngine|Qt6Pdf|QtPdf|Qt3D|QtCharts|QtDataVisualization|QtMultimedia|QtQuick|QtQml|QtDesigner|[/\\]qml[/\\]|[/\\]designer[/\\])'
+$UnexpectedQt = @($QtFiles | Where-Object { $_.RelativePath -match $UnexpectedPatterns })
+if ($UnexpectedQt.Count -gt 0) {
+    $UnexpectedQt | Select-Object -First 50 | Format-Table -AutoSize | Out-String | Write-Host
+    throw "Unexpected optional Qt components were bundled. Review qt-bundled-files.csv before distribution."
+}
+
+@"
+# Windows license audit snapshot
+
+Generated from the exact Windows build environment for this workflow run.
+
+- pip-freeze.txt and pip-inspect.json: complete resolved build environment.
+- python-package-licenses.json and .md: all installed package license metadata, including build/test tooling.
+- runtime-package-licenses.json: PySide6 Essentials and Shiboken runtime package metadata.
+- bundled-files.csv: files collected into the PyInstaller output.
+- bundled-license-files.csv: likely license/notice files found in that output.
+- qt-bundled-files.csv: Qt/PySide/Shiboken-related files found in that output.
+- qt-native-binaries.csv: native Qt/PySide DLL, PYD, and EXE files found in that output.
+- pyinstaller-collection-map.json: original source paths, destination paths, and collection types for files PyInstaller adds to the frozen application.
+- native-binaries.csv: original source path, collection type, version metadata, Authenticode signature status/signer, and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
+
+The workflow checks that required notice files are present and selected unused Qt modules are absent. This is an inventory/release gate, not a legal compliance determination. Package metadata can be incomplete, and all native bundled components still require human review.
+"@ | Set-Content -Encoding utf8 (Join-Path $ReportDir "README.md")
+
+Write-Host "License audit snapshot created at $ReportDir"
+
+})
+$WindowsOsRuntimeFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "windows-os-runtime-files.csv")
+if ($WindowsOsRuntimeFiles.Count -gt 0) {
+    Write-Warning "Unexpected app-local Windows API-set/UCRT files were found. Review windows-os-runtime-files.csv and their recorded source paths."
+}
+
+$UnmappedNativeFiles = @($NativeFiles | Where-Object { $_.SourcePath -eq "UNMAPPED" })
+if ($UnmappedNativeFiles.Count -gt 0) {
+    Write-Warning "$($UnmappedNativeFiles.Count) native binary source path(s) could not be uniquely mapped. Review native-binaries.csv before release."
+}
+
+$BundledPaths = @($Files | ForEach-Object { $_.RelativePath })
+$RequiredQtFiles = @(
+    "_internal\PySide6\Qt6Core.dll",
+    "_internal\PySide6\Qt6Gui.dll",
+    "_internal\PySide6\Qt6Widgets.dll",
+    "_internal\PySide6\plugins\platforms\qwindows.dll"
+)
+foreach ($RequiredQt in $RequiredQtFiles) {
+    if ($RequiredQt -notin $BundledPaths) {
+        throw "Expected Qt runtime component is missing from the frozen application: $RequiredQt"
+    }
+}
+
+$RequiredNotices = @(
+    "_internal\LICENSE",
+    "_internal\THIRD-PARTY-NOTICES.md",
+    "_internal\licenses\README.md",
+    "_internal\licenses\LGPL-3.0-only.txt",
+    "_internal\licenses\Apache-2.0.txt",
+    "_internal\licenses\BSL-1.0.txt",
+    "_internal\licenses\MESA-LLVMPipe-NOTICE.md",
+    "_internal\licenses\GPL-3.0-only.txt"
+)
+foreach ($Required in $RequiredNotices) {
+    $Path = Join-Path $DistDir $Required
+    if (-not (Test-Path -LiteralPath $Path)) {
+        throw "Required license notice is missing from the frozen application: $Required"
+    }
+}
+
+# These components are not intended to be used by the application. If they
+# appear in the frozen output, stop and review PyInstaller collection behavior.
+$UnexpectedPatterns = '(?i)(WebEngine|Qt6Pdf|QtPdf|Qt3D|QtCharts|QtDataVisualization|QtMultimedia|QtQuick|QtQml|QtDesigner|[/\\]qml[/\\]|[/\\]designer[/\\])'
+$UnexpectedQt = @($QtFiles | Where-Object { $_.RelativePath -match $UnexpectedPatterns })
+if ($UnexpectedQt.Count -gt 0) {
+    $UnexpectedQt | Select-Object -First 50 | Format-Table -AutoSize | Out-String | Write-Host
+    throw "Unexpected optional Qt components were bundled. Review qt-bundled-files.csv before distribution."
+}
+
+@"
+# Windows license audit snapshot
+
+Generated from the exact Windows build environment for this workflow run.
+
+- pip-freeze.txt and pip-inspect.json: complete resolved build environment.
+- python-package-licenses.json and .md: all installed package license metadata, including build/test tooling.
+- runtime-package-licenses.json: PySide6 Essentials and Shiboken runtime package metadata.
+- bundled-files.csv: files collected into the PyInstaller output.
+- bundled-license-files.csv: likely license/notice files found in that output.
+- qt-bundled-files.csv: Qt/PySide/Shiboken-related files found in that output.
+- qt-native-binaries.csv: native Qt/PySide DLL, PYD, and EXE files found in that output.
+- pyinstaller-collection-map.json: original source paths, destination paths, and collection types for files PyInstaller adds to the frozen application.
+- native-binaries.csv: original source path, collection type, version metadata, Authenticode signature status/signer, and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
+
+The workflow checks that required notice files are present and selected unused Qt modules are absent. This is an inventory/release gate, not a legal compliance determination. Package metadata can be incomplete, and all native bundled components still require human review.
+"@ | Set-Content -Encoding utf8 (Join-Path $ReportDir "README.md")
+
+Write-Host "License audit snapshot created at $ReportDir"
+
+})
+$WindowsOsRuntimeFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "windows-os-runtime-files.csv")
+if ($WindowsOsRuntimeFiles.Count -gt 0) {
+    Write-Warning "Unexpected app-local Windows API-set/UCRT files were found. Review windows-os-runtime-files.csv and their recorded source paths."
+}
+
+$UnmappedNativeFiles = @($NativeFiles | Where-Object { $_.SourcePath -eq "UNMAPPED" })
+if ($UnmappedNativeFiles.Count -gt 0) {
+    Write-Warning "$($UnmappedNativeFiles.Count) native binary source path(s) could not be uniquely mapped. Review native-binaries.csv before release."
+}
+
+$BundledPaths = @($Files | ForEach-Object { $_.RelativePath })
+$RequiredQtFiles = @(
+    "_internal\PySide6\Qt6Core.dll",
+    "_internal\PySide6\Qt6Gui.dll",
+    "_internal\PySide6\Qt6Widgets.dll",
+    "_internal\PySide6\plugins\platforms\qwindows.dll"
+)
+foreach ($RequiredQt in $RequiredQtFiles) {
+    if ($RequiredQt -notin $BundledPaths) {
+        throw "Expected Qt runtime component is missing from the frozen application: $RequiredQt"
+    }
+}
+
+$RequiredNotices = @(
+    "_internal\LICENSE",
+    "_internal\THIRD-PARTY-NOTICES.md",
+    "_internal\licenses\README.md",
+    "_internal\licenses\LGPL-3.0-only.txt",
+    "_internal\licenses\Apache-2.0.txt",
+    "_internal\licenses\BSL-1.0.txt",
+    "_internal\licenses\MESA-LLVMPipe-NOTICE.md",
+    "_internal\licenses\GPL-3.0-only.txt"
+)
+foreach ($Required in $RequiredNotices) {
+    $Path = Join-Path $DistDir $Required
+    if (-not (Test-Path -LiteralPath $Path)) {
+        throw "Required license notice is missing from the frozen application: $Required"
+    }
+}
+
+# These components are not intended to be used by the application. If they
+# appear in the frozen output, stop and review PyInstaller collection behavior.
+$UnexpectedPatterns = '(?i)(WebEngine|Qt6Pdf|QtPdf|Qt3D|QtCharts|QtDataVisualization|QtMultimedia|QtQuick|QtQml|QtDesigner|[/\\]qml[/\\]|[/\\]designer[/\\])'
+$UnexpectedQt = @($QtFiles | Where-Object { $_.RelativePath -match $UnexpectedPatterns })
+if ($UnexpectedQt.Count -gt 0) {
+    $UnexpectedQt | Select-Object -First 50 | Format-Table -AutoSize | Out-String | Write-Host
+    throw "Unexpected optional Qt components were bundled. Review qt-bundled-files.csv before distribution."
+}
+
+@"
+# Windows license audit snapshot
+
+Generated from the exact Windows build environment for this workflow run.
+
+- pip-freeze.txt and pip-inspect.json: complete resolved build environment.
+- python-package-licenses.json and .md: all installed package license metadata, including build/test tooling.
+- runtime-package-licenses.json: PySide6 Essentials and Shiboken runtime package metadata.
+- bundled-files.csv: files collected into the PyInstaller output.
+- bundled-license-files.csv: likely license/notice files found in that output.
+- qt-bundled-files.csv: Qt/PySide/Shiboken-related files found in that output.
+- qt-native-binaries.csv: native Qt/PySide DLL, PYD, and EXE files found in that output.
+- pyinstaller-collection-map.json: original source paths, destination paths, and collection types for files PyInstaller adds to the frozen application.
+- native-binaries.csv: original source path, collection type, version metadata, Authenticode signature status/signer, and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
+- windows-os-runtime-files.csv: any bundled Windows API-set forwarders or Universal CRT DLLs that require review for this Windows 10/11-only application.
+
+The workflow checks that required notice files are present and selected unused Qt modules are absent. This is an inventory/release gate, not a legal compliance determination. Package metadata can be incomplete, and all native bundled components still require human review.
+"@ | Set-Content -Encoding utf8 (Join-Path $ReportDir "README.md")
+
+Write-Host "License audit snapshot created at $ReportDir"
+ -or
+    $_.RelativePath -match '(?i)(^|[\\/])ucrtbase\.dll
+$RequiredQtFiles = @(
+    "_internal\PySide6\Qt6Core.dll",
+    "_internal\PySide6\Qt6Gui.dll",
+    "_internal\PySide6\Qt6Widgets.dll",
+    "_internal\PySide6\plugins\platforms\qwindows.dll"
+)
+foreach ($RequiredQt in $RequiredQtFiles) {
+    if ($RequiredQt -notin $BundledPaths) {
+        throw "Expected Qt runtime component is missing from the frozen application: $RequiredQt"
+    }
+}
+
+$RequiredNotices = @(
+    "_internal\LICENSE",
+    "_internal\THIRD-PARTY-NOTICES.md",
+    "_internal\licenses\README.md",
+    "_internal\licenses\LGPL-3.0-only.txt",
+    "_internal\licenses\Apache-2.0.txt",
+    "_internal\licenses\BSL-1.0.txt",
+    "_internal\licenses\MESA-LLVMPipe-NOTICE.md",
+    "_internal\licenses\GPL-3.0-only.txt"
+)
+foreach ($Required in $RequiredNotices) {
+    $Path = Join-Path $DistDir $Required
+    if (-not (Test-Path -LiteralPath $Path)) {
+        throw "Required license notice is missing from the frozen application: $Required"
+    }
+}
+
+# These components are not intended to be used by the application. If they
+# appear in the frozen output, stop and review PyInstaller collection behavior.
+$UnexpectedPatterns = '(?i)(WebEngine|Qt6Pdf|QtPdf|Qt3D|QtCharts|QtDataVisualization|QtMultimedia|QtQuick|QtQml|QtDesigner|[/\\]qml[/\\]|[/\\]designer[/\\])'
+$UnexpectedQt = @($QtFiles | Where-Object { $_.RelativePath -match $UnexpectedPatterns })
+if ($UnexpectedQt.Count -gt 0) {
+    $UnexpectedQt | Select-Object -First 50 | Format-Table -AutoSize | Out-String | Write-Host
+    throw "Unexpected optional Qt components were bundled. Review qt-bundled-files.csv before distribution."
+}
+
+@"
+# Windows license audit snapshot
+
+Generated from the exact Windows build environment for this workflow run.
+
+- pip-freeze.txt and pip-inspect.json: complete resolved build environment.
+- python-package-licenses.json and .md: all installed package license metadata, including build/test tooling.
+- runtime-package-licenses.json: PySide6 Essentials and Shiboken runtime package metadata.
+- bundled-files.csv: files collected into the PyInstaller output.
+- bundled-license-files.csv: likely license/notice files found in that output.
+- qt-bundled-files.csv: Qt/PySide/Shiboken-related files found in that output.
+- qt-native-binaries.csv: native Qt/PySide DLL, PYD, and EXE files found in that output.
+- pyinstaller-collection-map.json: original source paths, destination paths, and collection types for files PyInstaller adds to the frozen application.
+- native-binaries.csv: original source path, collection type, version metadata, Authenticode signature status/signer, and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
+
+The workflow checks that required notice files are present and selected unused Qt modules are absent. This is an inventory/release gate, not a legal compliance determination. Package metadata can be incomplete, and all native bundled components still require human review.
+"@ | Set-Content -Encoding utf8 (Join-Path $ReportDir "README.md")
+
+Write-Host "License audit snapshot created at $ReportDir"
+
+})
+$WindowsOsRuntimeFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "windows-os-runtime-files.csv")
+if ($WindowsOsRuntimeFiles.Count -gt 0) {
+    Write-Warning "Unexpected app-local Windows API-set/UCRT files were found. Review windows-os-runtime-files.csv and their recorded source paths."
+}
+
+$UnmappedNativeFiles = @($NativeFiles | Where-Object { $_.SourcePath -eq "UNMAPPED" })
+if ($UnmappedNativeFiles.Count -gt 0) {
+    Write-Warning "$($UnmappedNativeFiles.Count) native binary source path(s) could not be uniquely mapped. Review native-binaries.csv before release."
+}
+
+$BundledPaths = @($Files | ForEach-Object { $_.RelativePath })
+$RequiredQtFiles = @(
+    "_internal\PySide6\Qt6Core.dll",
+    "_internal\PySide6\Qt6Gui.dll",
+    "_internal\PySide6\Qt6Widgets.dll",
+    "_internal\PySide6\plugins\platforms\qwindows.dll"
+)
+foreach ($RequiredQt in $RequiredQtFiles) {
+    if ($RequiredQt -notin $BundledPaths) {
+        throw "Expected Qt runtime component is missing from the frozen application: $RequiredQt"
+    }
+}
+
+$RequiredNotices = @(
+    "_internal\LICENSE",
+    "_internal\THIRD-PARTY-NOTICES.md",
+    "_internal\licenses\README.md",
+    "_internal\licenses\LGPL-3.0-only.txt",
+    "_internal\licenses\Apache-2.0.txt",
+    "_internal\licenses\BSL-1.0.txt",
+    "_internal\licenses\MESA-LLVMPipe-NOTICE.md",
+    "_internal\licenses\GPL-3.0-only.txt"
+)
+foreach ($Required in $RequiredNotices) {
+    $Path = Join-Path $DistDir $Required
+    if (-not (Test-Path -LiteralPath $Path)) {
+        throw "Required license notice is missing from the frozen application: $Required"
+    }
+}
+
+# These components are not intended to be used by the application. If they
+# appear in the frozen output, stop and review PyInstaller collection behavior.
+$UnexpectedPatterns = '(?i)(WebEngine|Qt6Pdf|QtPdf|Qt3D|QtCharts|QtDataVisualization|QtMultimedia|QtQuick|QtQml|QtDesigner|[/\\]qml[/\\]|[/\\]designer[/\\])'
+$UnexpectedQt = @($QtFiles | Where-Object { $_.RelativePath -match $UnexpectedPatterns })
+if ($UnexpectedQt.Count -gt 0) {
+    $UnexpectedQt | Select-Object -First 50 | Format-Table -AutoSize | Out-String | Write-Host
+    throw "Unexpected optional Qt components were bundled. Review qt-bundled-files.csv before distribution."
+}
+
+@"
+# Windows license audit snapshot
+
+Generated from the exact Windows build environment for this workflow run.
+
+- pip-freeze.txt and pip-inspect.json: complete resolved build environment.
+- python-package-licenses.json and .md: all installed package license metadata, including build/test tooling.
+- runtime-package-licenses.json: PySide6 Essentials and Shiboken runtime package metadata.
+- bundled-files.csv: files collected into the PyInstaller output.
+- bundled-license-files.csv: likely license/notice files found in that output.
+- qt-bundled-files.csv: Qt/PySide/Shiboken-related files found in that output.
+- qt-native-binaries.csv: native Qt/PySide DLL, PYD, and EXE files found in that output.
+- pyinstaller-collection-map.json: original source paths, destination paths, and collection types for files PyInstaller adds to the frozen application.
+- native-binaries.csv: original source path, collection type, version metadata, Authenticode signature status/signer, and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
+
+The workflow checks that required notice files are present and selected unused Qt modules are absent. This is an inventory/release gate, not a legal compliance determination. Package metadata can be incomplete, and all native bundled components still require human review.
+"@ | Set-Content -Encoding utf8 (Join-Path $ReportDir "README.md")
+
+Write-Host "License audit snapshot created at $ReportDir"
+
+})
+if ($BundledVcRuntimeFiles.Count -gt 0) {
+    $BundledVcRuntimeFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "bundled-vc-runtime-files.csv")
+    throw "App-local Microsoft VC runtime DLLs were bundled. The installer must use the official Microsoft VC++ Redistributable prerequisite instead."
+}
+
 # Windows 10/11 provide the Universal CRT and API-set forwarders through the
 # operating system. These files should not be copied from unrelated PATH
 # entries (for example, a JDK) into the application bundle.
