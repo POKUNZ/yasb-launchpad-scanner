@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-import shutil
 
 from launchpad_scanner.core import (
     ConfigError,
@@ -13,7 +12,7 @@ from launchpad_scanner.core import (
     normalize_title,
     plan_sync,
 )
-from launchpad_scanner.icons import extract_icons
+from launchpad_scanner.icons import prepare_plan_icons
 from launchpad_scanner.scanners.epic import DEFAULT_MANIFESTS
 from launchpad_scanner.scanners.start_menu import default_start_menu_folders
 from launchpad_scanner.scanners.steam import steam_root
@@ -53,32 +52,6 @@ def discover(args):
     )
 
 
-def prepare_icons(config_folder: Path, plan, discovered) -> None:
-    """Copy Steam JPGs and extract other icons before the config file is replaced."""
-    sources = {(app.title, app.path): app.icon_source for app in discovered}
-    icon_folder = config_folder / "icons"
-    icon_folder.mkdir(parents=True, exist_ok=True)
-    jobs = []
-
-    for entry in plan.additions:
-        source = sources.get((entry["title"], entry["path"]))
-        if source is None or not source.is_file():
-            continue
-        extension = ".jpg" if source.suffix.casefold() == ".jpg" else ".png"
-        destination = (icon_folder / f"item_{entry['id']}{extension}").resolve()
-        if extension == ".jpg":
-            shutil.copy2(source, destination)
-            entry["icon"] = str(destination)
-        else:
-            jobs.append({"src": str(source), "out": str(destination), "entry": entry})
-
-    if jobs:
-        extract_icons([{"src": job["src"], "out": job["out"]} for job in jobs])
-        for job in jobs:
-            if Path(job["out"]).is_file():
-                job["entry"]["icon"] = job["out"]
-
-
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     config_path = launchpad_file(args.config)
@@ -102,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     try:
-        prepare_icons(config_path.parent, plan, discovered)
+        prepare_plan_icons(config_path.parent, plan, discovered)
         result = apply_plan(config_path, existing, plan)
     except OSError as exc:
         print(f"Error while saving Launchpad config: {exc}")
