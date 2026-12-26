@@ -23,6 +23,12 @@ $RuntimeLicenses | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Pa
 if ($RuntimeLicenses.Count -ne 2) {
     throw "Expected PySide6_Essentials and shiboken6 runtime license metadata; found $($RuntimeLicenses.Count) entries."
 }
+$UnexpectedPackages = @($AllLicenses | Where-Object {
+    $_.Name -in @("PySide6", "PySide6_Addons", "PySide6_WebEngine", "PySide6_Pdf")
+})
+if ($UnexpectedPackages.Count -gt 0) {
+    throw "Unexpected optional PySide6 wheel(s) installed: $($UnexpectedPackages.Name -join ', '). Use PySide6-Essentials only."
+}
 
 $DistDir = Join-Path $Root "dist\YASBLaunchpadScanner"
 if (-not (Test-Path $DistDir)) {
