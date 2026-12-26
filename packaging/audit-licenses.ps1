@@ -65,7 +65,7 @@ if (-not (Test-Path -LiteralPath $CollectionMapPath)) {
 }
 $CollectionEntries = @(Get-Content -LiteralPath $CollectionMapPath -Raw | ConvertFrom-Json)
 function Normalize-CollectionPath([string]$Value) {
-    return $Value.Replace("/", "\\").TrimStart("\\").ToLowerInvariant()
+    return $Value.Replace('/', '\\').TrimStart('\\').ToLowerInvariant()
 }
 
 Write-Host "Recording version metadata, signatures, source paths, and hashes for every bundled native binary..."
