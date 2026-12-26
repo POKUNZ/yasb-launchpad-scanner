@@ -47,6 +47,10 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(980, 680)
         self.config_dir = default_config_dir()
         self.preferences = QSettings("Community Tools", "YASB Launchpad Scanner")
+        # Migrate the previous built-in Start Menu fallback to the new default.
+        # Preserve any custom fallback value chosen by the user.
+        if self.preferences.value("groups/apps", None, type=str) == "Apps":
+            self.preferences.setValue("groups/apps", "Other")
         self.theme_mode = self.preferences.value("appearance/theme", "Catppuccin", type=str)
         self.discovered = []
         self.worker = None
