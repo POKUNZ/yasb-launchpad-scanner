@@ -45,7 +45,7 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(980, 680)
         self.config_dir = default_config_dir()
         self.preferences = QSettings("Community Tools", "YASB Launchpad Scanner")
-        self.theme_mode = self.preferences.value("appearance/theme", "Dark", type=str)
+        self.theme_mode = self.preferences.value("appearance/theme", "Catppuccin", type=str)
         self.discovered = []
         self.worker = None
 
@@ -101,9 +101,6 @@ class MainWindow(QMainWindow):
         self.navigate(0)
         self.refresh_backups()
         self.apply_theme()
-        hints = self._style_hints()
-        if hints is not None and hasattr(hints, 'colorSchemeChanged'):
-            hints.colorSchemeChanged.connect(self._on_system_theme_changed)
 
     def _card(self, title: str, description: str | None = None):
         frame = QFrame()
@@ -258,13 +255,13 @@ class MainWindow(QMainWindow):
         )
         appearance, appearance_layout = self._card(
             "Appearance",
-            "Choose how the app looks. Dark uses Catppuccin Mocha by default.",
+            "Choose between a clean light theme, a neutral dark theme, and Catppuccin Mocha.",
         )
         theme_row = QHBoxLayout()
         theme_row.addWidget(QLabel("Theme"))
         self.theme_combo = QComboBox()
-        self.theme_combo.addItems(["Dark", "Light", "System"])
-        self.theme_combo.setCurrentText(self.theme_mode if self.theme_mode in ("Dark", "Light", "System") else "Dark")
+        self.theme_combo.addItems(["Light", "Dark", "Catppuccin"])
+        self.theme_combo.setCurrentText(self.theme_mode if self.theme_mode in ("Light", "Dark", "Catppuccin") else "Dark")
         self.theme_combo.setMaximumWidth(180)
         self.theme_combo.currentTextChanged.connect(self.set_theme_mode)
         theme_row.addWidget(self.theme_combo)
@@ -286,32 +283,16 @@ class MainWindow(QMainWindow):
         page.setObjectName("content")
         return page
 
-    def _style_hints(self):
-        from PySide6.QtWidgets import QApplication
-        app = QApplication.instance()
-        return app.styleHints() if app is not None else None
-
-    def _system_is_dark(self) -> bool:
-        hints = self._style_hints()
-        if hints is None:
-            return True
-        from PySide6.QtCore import Qt
-        return hints.colorScheme() != Qt.ColorScheme.Light
-
     def apply_theme(self):
         from PySide6.QtWidgets import QApplication
         app = QApplication.instance()
         if app is not None:
-            app.setStyleSheet(stylesheet_for(self.theme_mode, self._system_is_dark()))
+            app.setStyleSheet(stylesheet_for(self.theme_mode))
 
     def set_theme_mode(self, mode: str):
         self.theme_mode = mode
         self.preferences.setValue("appearance/theme", mode)
         self.apply_theme()
-
-    def _on_system_theme_changed(self, *_):
-        if self.theme_mode == "System":
-            self.apply_theme()
 
     def navigate(self, index: int):
         self.stack.setCurrentIndex(index)
