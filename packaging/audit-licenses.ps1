@@ -110,7 +110,7 @@ $NativeFiles = @(Get-ChildItem -LiteralPath $DistDir -Recurse -File | Where-Obje
 $NativeFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "native-binaries.csv")
 
 $BundledVcRuntimeFiles = @($NativeFiles | Where-Object {
-    $_.RelativePath -match '(?i)(^|[\\/])(msvcp140[^\\/]*|vcruntime140[^\\/]*|concrt140)\.dll' 
+    $_.RelativePath -match '(?i)(^|[\\/])(msvcp140[^\\/]*|vcruntime140[^\\/]*|concrt140|vcomp140|mfc140[^\\/]*|msvcr140)\.dll' 
 })
 if ($BundledVcRuntimeFiles.Count -gt 0) {
     $BundledVcRuntimeFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "bundled-vc-runtime-files.csv")
