@@ -62,8 +62,8 @@ foreach ($RequiredQt in $RequiredQtFiles) {
 }
 
 $RequiredNotices = @(
-    "LICENSE",
-    "THIRD-PARTY-NOTICES.md",
+    "_internal\\LICENSE",
+    "_internal\\THIRD-PARTY-NOTICES.md",
     "licenses\README.md",
     "licenses\LGPL-3.0-only.txt",
     "licenses\GPL-3.0-only.txt"
