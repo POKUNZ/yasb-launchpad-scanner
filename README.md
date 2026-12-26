@@ -56,7 +56,14 @@ Project modules:
 - \`launchpad_scanner/icons.py\` — best-effort Windows icon extraction bridge.
 - \`sync.py\` — command-line interface that uses the shared modules.
 
-The GUI will use this same application core rather than implementing a second scanner.
+The desktop interface is available as an optional PySide6 application. Install its dependency and launch it with:
+
+```powershell
+python -m pip install -r requirements-gui.txt
+python -m launchpad_scanner.gui
+```
+
+The GUI uses the same application core rather than implementing a second scanner. The CLI remains available with the commands shown above.
 
 ## Current limitations
 
