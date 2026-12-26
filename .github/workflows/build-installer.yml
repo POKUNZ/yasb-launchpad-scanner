@@ -84,6 +84,7 @@ jobs:
         shell: pwsh
         env:
           QT_LGPL_REPLACEMENT_TEST_PASSED: ${{ vars.QT_LGPL_REPLACEMENT_TEST_PASSED }}
+          NATIVE_DEPENDENCY_REVIEW_PASSED: ${{ vars.NATIVE_DEPENDENCY_REVIEW_PASSED }}
         run: |
           if ($env:QT_LGPL_REPLACEMENT_TEST_PASSED -ne "true") {
             throw "Release blocked: complete packaging/LGPL-REPLACEMENT-TEST.md and record the evidence before setting QT_LGPL_REPLACEMENT_TEST_PASSED to true."
@@ -95,6 +96,17 @@ jobs:
           $Report = Get-Content -LiteralPath $ReportPath -Raw
           if (-not $Report.Contains("Status: PASS")) {
             throw "Release blocked: the LGPL replacement test report is not marked Status: PASS."
+          }
+          if ($env:NATIVE_DEPENDENCY_REVIEW_PASSED -ne "true") {
+            throw "Release blocked: complete packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md and set NATIVE_DEPENDENCY_REVIEW_PASSED to true only after the review passes."
+          }
+          $NativeReportPath = "packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md"
+          if (-not (Test-Path -LiteralPath $NativeReportPath)) {
+            throw "Release blocked: the native dependency review report is missing."
+          }
+          $NativeReport = Get-Content -LiteralPath $NativeReportPath -Raw
+          if (-not $NativeReport.Contains("Status: PASS")) {
+            throw "Release blocked: the native dependency review report is not marked Status: PASS."
           }
 
       - name: Publish GitHub Release
