@@ -33,6 +33,17 @@ if ($RequireReleaseGate) {
     if (-not $Report.Contains("Status: PASS")) {
         throw "Release build blocked: the LGPL replacement test report is not marked Status: PASS."
     }
+    if ($env:NATIVE_DEPENDENCY_REVIEW_PASSED -ne "true") {
+        throw "Release build blocked: set NATIVE_DEPENDENCY_REVIEW_PASSED=true only after the native dependency review has passed."
+    }
+    $NativeReportPath = Join-Path $Root "packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md"
+    if (-not (Test-Path -LiteralPath $NativeReportPath)) {
+        throw "Release build blocked: the native dependency review report is missing."
+    }
+    $NativeReport = Get-Content -LiteralPath $NativeReportPath -Raw
+    if (-not $NativeReport.Contains("Status: PASS")) {
+        throw "Release build blocked: the native dependency review report is not marked Status: PASS."
+    }
 } else {
     Write-Warning "This is a test candidate only. Do not distribute it as a public release until the LGPL replacement test and all release reviews pass."
 }
