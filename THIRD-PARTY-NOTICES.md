@@ -45,7 +45,7 @@ If the required runtime is missing, the installer downloads the official x64 Red
 
 ## Universal CRT and API-set forwarders
 
-The earlier audit found 41 Windows API-set/UCRT DLLs copied from the Java Temurin JDK directory on the GitHub Actions runner. The source map showed that these were not sourced from Python or Qt. The build now removes Java/JDK directories from PyInstaller's DLL search path. The audit records any remaining app-local API-set forwarders or `ucrtbase.dll` in `windows-os-runtime-files.csv`; any remaining entries require investigation before release.
+The earlier audit found 43 Windows API-set/UCRT DLLs copied from the Java Temurin JDK directory on the GitHub Actions runner. The source map showed that these were not sourced from Python or Qt. The build now removes Java/JDK directories from PyInstaller's DLL search path. The audit records any remaining app-local API-set forwarders or `ucrtbase.dll` in `windows-os-runtime-files.csv`; any remaining entries require investigation before release.
 
 This application targets Windows 10/11, which provide the OS-managed Universal CRT and API-set forwarders. The project does not intend to bundle local copies. If the audit still finds any, do not mark the native dependency review as PASS until the source and deployment behavior are understood.
 
