@@ -58,7 +58,17 @@ $QtNativeFiles = @($QtFiles | Where-Object {
 })
 $QtNativeFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "qt-native-binaries.csv")
 
-Write-Host "Recording version metadata and hashes for every bundled native binary..."
+Write-Host "Loading PyInstaller's source-to-destination collection map..."
+$CollectionMapPath = Join-Path $ReportDir "pyinstaller-collection-map.json"
+if (-not (Test-Path -LiteralPath $CollectionMapPath)) {
+    throw "PyInstaller collection map is missing. Rebuild with YASBLaunchpadScanner.spec before running the audit."
+}
+$CollectionEntries = @(Get-Content -LiteralPath $CollectionMapPath -Raw | ConvertFrom-Json)
+function Normalize-CollectionPath([string]$Value) {
+    return $Value.Replace("/", "\\").TrimStart("\\").ToLowerInvariant()
+}
+
+Write-Host "Recording version metadata, signatures, source paths, and hashes for every bundled native binary..."
 $NativeExtensions = @(".dll", ".pyd", ".exe")
 $NativeFiles = @(Get-ChildItem -LiteralPath $DistDir -Recurse -File | Where-Object {
     $_.Extension.ToLowerInvariant() -in $NativeExtensions
@@ -67,8 +77,20 @@ $NativeFiles = @(Get-ChildItem -LiteralPath $DistDir -Recurse -File | Where-Obje
     $Hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
     $Signature = Get-AuthenticodeSignature -LiteralPath $_.FullName
     $SignerSubject = if ($Signature.SignerCertificate) { $Signature.SignerCertificate.Subject } else { $null }
+    $RelativePath = $_.FullName.Substring($DistDir.Length + 1)
+    $NormalizedRelativePath = Normalize-CollectionPath $RelativePath
+    $SourceMatches = @($CollectionEntries | Where-Object {
+        $Destination = Normalize-CollectionPath ([string]$_.destination)
+        $NormalizedRelativePath -eq $Destination -or
+        $NormalizedRelativePath.EndsWith("\\" + $Destination) -or
+        $Destination.EndsWith("\\" + $NormalizedRelativePath)
+    })
+    $SourcePath = if ($SourceMatches.Count -eq 1) { [string]$SourceMatches[0].source } elseif ($_.Extension -ieq ".exe") { "PyInstaller-generated executable" } else { "UNMAPPED" }
+    $CollectionType = if ($SourceMatches.Count -eq 1) { [string]$SourceMatches[0].type } elseif ($_.Extension -ieq ".exe") { "GENERATED" } else { "UNMAPPED" }
     [PSCustomObject]@{
-        RelativePath = $_.FullName.Substring($DistDir.Length + 1)
+        RelativePath = $RelativePath
+        SourcePath = $SourcePath
+        CollectionType = $CollectionType
         Length = $_.Length
         CompanyName = $VersionInfo.CompanyName
         ProductName = $VersionInfo.ProductName
@@ -134,7 +156,7 @@ Generated from the exact Windows build environment for this workflow run.
 - bundled-license-files.csv: likely license/notice files found in that output.
 - qt-bundled-files.csv: Qt/PySide/Shiboken-related files found in that output.
 - qt-native-binaries.csv: native Qt/PySide DLL, PYD, and EXE files found in that output.
-- native-binaries.csv: version metadata, Authenticode signature status/signer, and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
+- pyinstaller-collection-map.json: original source paths, destination paths, and collection types for files PyInstaller adds to the frozen application.\n- native-binaries.csv: original source path, collection type, version metadata, Authenticode signature status/signer, and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
 
 The workflow checks that required notice files are present and selected unused Qt modules are absent. This is an inventory/release gate, not a legal compliance determination. Package metadata can be incomplete, and all native bundled components still require human review.
 "@ | Set-Content -Encoding utf8 (Join-Path $ReportDir "README.md")
