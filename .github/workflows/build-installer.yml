@@ -76,6 +76,10 @@ jobs:
             licenses/Apache-2.0.txt
             licenses/BSL-1.0.txt
             licenses/MESA-LLVMPipe-NOTICE.md
+            licenses/README.md
+            packaging/LGPL-REPLACEMENT-TEST.md
+            packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md
+            packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md
           if-no-files-found: error
           retention-days: 14
 
