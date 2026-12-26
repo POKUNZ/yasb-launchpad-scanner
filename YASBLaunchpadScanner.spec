@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 
 ROOT = Path(SPECPATH)
 a = Analysis(
@@ -26,6 +27,25 @@ a = Analysis(
     excludes=["tkinter", "unittest"],
     noarchive=False,
 )
+
+# Preserve the original source path for every file PyInstaller collects.
+# This lets the Windows license audit distinguish files sourced from the
+# Python installation, PySide6 wheels, Windows system directories, etc.
+CollectionMap = [
+    {
+        "destination": str(destination),
+        "source": str(source),
+        "type": str(typecode),
+    }
+    for destination, source, typecode in list(a.binaries) + list(a.datas)
+]
+CollectionMapPath = ROOT / "license-audit" / "pyinstaller-collection-map.json"
+CollectionMapPath.parent.mkdir(parents=True, exist_ok=True)
+CollectionMapPath.write_text(
+    json.dumps(CollectionMap, indent=2),
+    encoding="utf-8",
+)
+
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz, a.scripts, [], exclude_binaries=True,
