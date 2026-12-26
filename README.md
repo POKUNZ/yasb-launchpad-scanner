@@ -59,6 +59,8 @@ Running from source requires Python 3.10+ and the project dependencies. The orig
 
 A standalone Windows installer is planned for Milestone 3. It is not available yet while the release packaging is being reviewed, including the exact Qt/PySide6 components, bundled native dependencies, third-party notices, LGPL library-replacement rights, and corresponding-source delivery requirements.
 
+For a more detailed explanation of the remaining technical work and release requirements, see the [`feature/core-refactor` branch](https://github.com/POKUNZ/yasb-launchpad-scanner/tree/feature/core-refactor).
+
 Once all release requirements are complete, the installer will be published on the [GitHub Releases](https://github.com/POKUNZ/yasb-launchpad-scanner/releases) page.
 
 **In short:** The source code is already public and can be run from source. The standalone Windows installer has not been released yet.
