@@ -11,8 +11,18 @@ python -m pip inspect --local | Set-Content -Encoding utf8 (Join-Path $ReportDir
 
 Write-Host "Recording package license metadata..."
 python -m pip install pip-licenses
-pip-licenses --format=json --with-urls --output-file (Join-Path $ReportDir "python-package-licenses.json")
+$LicenseJson = Join-Path $ReportDir "python-package-licenses.json"
+pip-licenses --format=json --with-urls --output-file $LicenseJson
 pip-licenses --format=markdown --with-urls --output-file (Join-Path $ReportDir "python-package-licenses.md")
+
+$AllLicenses = Get-Content -Raw $LicenseJson | ConvertFrom-Json
+$RuntimeLicenses = @($AllLicenses | Where-Object {
+    $_.Name -in @("PySide6_Essentials", "shiboken6")
+})
+$RuntimeLicenses | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $ReportDir "runtime-package-licenses.json")
+if ($RuntimeLicenses.Count -ne 2) {
+    throw "Expected PySide6_Essentials and shiboken6 runtime license metadata; found $($RuntimeLicenses.Count) entries."
+}
 
 $DistDir = Join-Path $Root "dist\YASBLaunchpadScanner"
 if (-not (Test-Path $DistDir)) {
@@ -20,36 +30,60 @@ if (-not (Test-Path $DistDir)) {
 }
 
 Write-Host "Inventoring files included in the frozen application..."
-$Files = Get-ChildItem -LiteralPath $DistDir -Recurse -File | ForEach-Object {
+$Files = @(Get-ChildItem -LiteralPath $DistDir -Recurse -File | ForEach-Object {
     [PSCustomObject]@{
         RelativePath = $_.FullName.Substring($DistDir.Length + 1)
         Length = $_.Length
     }
-}
+})
 $Files | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "bundled-files.csv")
 
-$LicenseFiles = $Files | Where-Object {
+$LicenseFiles = @($Files | Where-Object {
     $_.RelativePath -match '(?i)(^|[\\/])(licenses?|copyright|copying|notice)([._-]|$)|\.(license|notice|copyright)(\.|$)'
-}
+})
 $LicenseFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "bundled-license-files.csv")
 
-$QtFiles = $Files | Where-Object {
-    $_.RelativePath -match '(?i)(PySide6|shiboken|Qt6|[/\\\\]plugins[/\\\\]|platforms[/\\\\])'
-}
+$QtFiles = @($Files | Where-Object {
+    $_.RelativePath -match '(?i)(PySide6|shiboken|Qt6|[/\\]plugins[/\\]|platforms[/\\])'
+})
 $QtFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "qt-bundled-files.csv")
+
+$RequiredNotices = @(
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
+    "licenses\README.md",
+    "licenses\LGPL-3.0-only.txt",
+    "licenses\GPL-3.0-only.txt"
+)
+foreach ($Required in $RequiredNotices) {
+    $Path = Join-Path $DistDir $Required
+    if (-not (Test-Path -LiteralPath $Path)) {
+        throw "Required license notice is missing from the frozen application: $Required"
+    }
+}
+
+# These components are not used by the application. If they appear in the
+# frozen output, stop and review the PyInstaller hook/collection behavior.
+$UnexpectedPatterns = '(?i)(WebEngine|Qt6Pdf|QtPdf|Qt3D|QtCharts|QtDataVisualization|QtMultimedia|QtQuick|QtQml|QtDesigner|[/\\]qml[/\\]|[/\\]designer[/\\])'
+$UnexpectedQt = @($QtFiles | Where-Object { $_.RelativePath -match $UnexpectedPatterns })
+if ($UnexpectedQt.Count -gt 0) {
+    $UnexpectedQt | Select-Object -First 50 | Format-Table -AutoSize | Out-String | Write-Host
+    throw "Unexpected optional Qt components were bundled. Review qt-bundled-files.csv before distribution."
+}
 
 @"
 # Windows license audit snapshot
 
 Generated from the exact Windows build environment for this workflow run.
 
-- `pip-freeze.txt` and `pip-inspect.json`: resolved Python environment.
-- `python-package-licenses.json` and `.md`: package license metadata reported by pip-licenses.
+- `pip-freeze.txt` and `pip-inspect.json`: complete resolved build environment.
+- `python-package-licenses.json` and `.md`: all installed package license metadata, including build/test tooling.
+- `runtime-package-licenses.json`: PySide6 Essentials and Shiboken runtime package metadata.
 - `bundled-files.csv`: files collected into the PyInstaller output.
 - `bundled-license-files.csv`: likely license/notice files found in that output.
 - `qt-bundled-files.csv`: Qt/PySide/Shiboken-related files found in that output.
 
-This is an inventory for human review, not a legal compliance determination. Package metadata can be incomplete or inaccurate, and native bundled components must be checked against their upstream notices.
+The workflow also checks that required notice files are present and that selected unused Qt modules are absent. This is an inventory/release gate, not a legal compliance determination. Package metadata can be incomplete, and all native bundled components still require human review.
 "@ | Set-Content -Encoding utf8 (Join-Path $ReportDir "README.md")
 
 Write-Host "License audit snapshot created at $ReportDir"
