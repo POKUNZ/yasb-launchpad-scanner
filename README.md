@@ -1,96 +1,160 @@
-# yasb-launchpad-scanner
+# YASB Launchpad Scanner
 
-A small Windows utility that discovers installed Steam and Epic games and prepares entries for the YASB Launchpad. Optional Start Menu app discovery is also available.
+A Windows companion utility for **YASB Launchpad**. Discover installed Steam and Epic games, optionally include Start Menu apps, review the results, and add selected entries to your Launchpad configuration.
 
-> **Unofficial community project.** This tool is not affiliated with, endorsed by, sponsored by, or officially maintained by the YASB developers. YASB is a separate project; all product names and trademarks belong to their respective owners.
+> **Unofficial community project.** This project is not affiliated with, endorsed by, sponsored by, or officially maintained by the YASB developers. YASB is a separate project, and all product names and trademarks belong to their respective owners.
 
-## Requirements
+## Before you start
 
-- Windows 10/11
-- Python 3.10+
-- YASB 2.x (the Launchpad format was checked against the v2.1.0 source format using test data)
+> [!IMPORTANT]
+> **You need YASB installed, and the Launchpad widget must be available and configured in YASB.** This scanner does not install YASB, install the Launchpad widget, or add the widget to your bar. It only prepares the app entries that the Launchpad widget reads.
+>
+> If YASB or its Launchpad widget is missing, this tool cannot give you a working Launchpad on your desktop. Set up YASB and enable/configure its Launchpad widget first, then use this scanner to populate it.
 
-## Quick start: CLI
+### Requirements
 
-1. Download or clone this repository.
-2. Open PowerShell in the project folder.
-3. Run a preview first:
+- Windows 10 or Windows 11.
+- [YASB](https://github.com/amnweb/yasb) installed, with the **Launchpad widget configured**.
+- YASB 2.x. The generated `apps.json` structure was checked against the YASB v2.1.0 source format using test data.
+- Python 3.10 or newer.
+- Steam and/or Epic Games installed for game discovery. Start Menu scanning is optional.
 
-   ~~~powershell
-   python sync.py
-   ~~~
+## What it does
 
-4. If the preview looks right, apply the changes:
+- Finds installed Steam games.
+- Finds installed Epic Games titles.
+- Optionally discovers apps through Windows Start Menu shortcuts.
+- Shows a preview before changing your Launchpad entries.
+- Detects likely duplicates so existing entries are not added again.
+- Lets you select which discovered apps to add.
+- Creates a backup before replacing an existing `apps.json`.
+- Offers backup listing and restore in the desktop GUI.
 
-   ~~~powershell
-   python sync.py --write
-   ~~~
+## Get started
 
-The tool backs up an existing `apps.json` before replacing it. Preview mode does not write to your YASB configuration.
+### 1. Download the project
 
-## Optional Start Menu apps
+Clone the repository:
 
-Include Start Menu shortcuts in addition to games:
+~~~powershell
+git clone https://github.com/POKUNZ/yasb-launchpad-scanner.git
+cd yasb-launchpad-scanner
+~~~
+
+Or download the ZIP from GitHub and extract it.
+
+### 2. Choose how to use it
+
+You can use the desktop GUI or the command-line interface. The GUI is optional; the CLI does not require PySide6.
+
+## Desktop GUI
+
+Install the GUI dependencies:
+
+~~~powershell
+python -m pip install -r requirements-gui.txt
+~~~
+
+Launch the application:
+
+~~~powershell
+python -m launchpad_scanner.gui
+~~~
+
+The GUI includes:
+
+- **Overview** — a quick introduction to the scanner.
+- **Library Scanner** — choose Steam, Epic Games, and optional Start Menu sources; scan and review discovered apps before applying.
+- **Backups** — view available backups and restore a previous `apps.json`.
+- **Settings** — choose Light, Dark, or Catppuccin appearance and open your YASB configuration folder.
+
+Scanning is read-only. Review the results and select the entries you want before applying changes.
+
+## Command-line usage
+
+The CLI is useful if you prefer PowerShell or want to run a quick scan without opening the GUI.
+
+Preview discovered games first:
+
+~~~powershell
+python sync.py
+~~~
+
+If the preview looks correct, write the entries to your YASB Launchpad configuration:
+
+~~~powershell
+python sync.py --write
+~~~
+
+### Include Start Menu apps
+
+Start Menu discovery is optional:
 
 ~~~powershell
 python sync.py --apps
+~~~
+
+Filter the apps included:
+
+~~~powershell
 python sync.py --apps --only Discord Steam
 python sync.py --apps --exclude UnwantedApp AnotherApp
 ~~~
 
-Games are placed in the `Games` group by default. Change that group with `--group "My Games"`.
-
-## Desktop GUI
-
-The Fluent-inspired PySide6 desktop interface is optional. Install and launch it with:
+Games are placed in the `Games` group by default. Change the group name with:
 
 ~~~powershell
-python -m pip install -r requirements-gui.txt
-python -m launchpad_scanner.gui
+python sync.py --group "My Games"
 ~~~
 
-The GUI currently includes:
-- Overview and source selection.
-- Steam, Epic, and optional Start Menu scanning.
-- A preview table with duplicate detection and selective apply.
-- Backup listing and restore.
-- A shortcut to the YASB configuration folder.
+Run `python sync.py --help` to see all available options.
 
-The CLI remains available; both interfaces use the same scanner and application core.
+## Where are the Launchpad entries saved?
+
+By default, the scanner uses your YASB configuration directory:
+
+~~~text
+%USERPROFILE%\\.config\\yasb\\launchpad\\apps.json
+~~~
+
+The scanner updates the `apps.json` file read by the YASB Launchpad widget. It does **not** create or enable the widget itself. If your YASB configuration uses a custom directory, set the `YASB_CONFIG_HOME` environment variable before launching the scanner.
+
+After applying changes, open or refresh your YASB Launchpad as needed to see the new entries.
+
+## Safety notes
+
+- Scanning and previewing do not modify `apps.json`.
+- Applying changes preserves existing entries and adds the selected new entries.
+- If an `apps.json` already exists, a timestamped backup is created before it is replaced.
+- Invalid or malformed configuration data is rejected rather than overwritten.
+- Review the preview before applying changes. You remain in control of what gets added.
+
+## Current limitations
+
+- Icon extraction is best effort; some entries may not have an icon.
+- The scanner adds entries; it does not automatically remove games that have been uninstalled.
+- Start Menu discovery currently relies on shortcuts and does not include every Microsoft Store app.
+- The project currently targets YASB 2.x and does not claim compatibility with YASB 3.x.
+- The GUI and scanner are still evolving. If you encounter an issue, please report it with the relevant error message and steps to reproduce.
 
 ## Development
 
-Install the test dependency and run the suite:
+Install development dependencies and run the test suite:
 
 ~~~powershell
 python -m pip install -r requirements-dev.txt
 python -m pytest
 ~~~
 
-Project modules:
+### Project structure
 
 - `launchpad_scanner/core.py` — configuration loading, duplicate detection, preview planning, and safe writing.
-- `launchpad_scanner/service.py` — application-level discovery orchestration shared by both interfaces.
+- `launchpad_scanner/service.py` — shared discovery orchestration for the GUI and CLI.
 - `launchpad_scanner/scanners/` — Steam, Epic, and Start Menu discovery.
 - `launchpad_scanner/icons.py` — best-effort Windows icon extraction and preparation.
 - `launchpad_scanner/gui/` — optional PySide6 desktop interface.
 - `sync.py` — command-line interface.
 
-## Current limitations
-
-- Icon extraction is best effort; some entries may have no icon.
-- The scanner adds entries; it does not remove games that have been uninstalled.
-- Store apps are not currently included by Start Menu shortcut discovery.
-- The GUI is an initial implementation and still needs hands-on Windows visual and functional review.
-- This project currently targets YASB 2.x. It does not claim compatibility with YASB 3.x.
-
-## Safety
-
-- Scanning and previewing should not modify `apps.json`.
-- Existing entries are preserved.
-- Malformed configuration data must fail safely rather than being overwritten.
-- Review the preview before using `--write`.
-
 ## License
 
-No open-source license has been selected yet. Until a license is added, the repository being public does not automatically grant permission to redistribute or modify the code.
+No open-source license has been selected yet. Until a license is added, making this repository public does not automatically grant permission to redistribute or modify the code.
