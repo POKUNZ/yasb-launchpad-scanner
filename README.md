@@ -16,40 +16,47 @@ A small Windows utility that discovers installed Steam and Epic games and prepar
 2. Open PowerShell in the project folder.
 3. Run a preview first:
 
-   ```powershell
+   \`\`\`powershell
    python sync.py
-   ```
+   \`\`\`
 
 4. If the preview looks right, apply the changes:
 
-   ```powershell
+   \`\`\`powershell
    python sync.py --write
-   ```
+   \`\`\`
 
-The tool backs up an existing `apps.json` before replacing it. Preview mode does not write to your YASB configuration.
+The tool backs up an existing \`apps.json\` before replacing it. Preview mode does not write to your YASB configuration.
 
 ## Optional Start Menu apps
 
 Include Start Menu shortcuts in addition to games:
 
-```powershell
+\`\`\`powershell
 python sync.py --apps
 python sync.py --apps --only Discord Steam
 python sync.py --apps --exclude UnwantedApp AnotherApp
-```
+\`\`\`
 
-Games are placed in the `Games` group by default. Change that group with `--group "My Games"`.
+Games are placed in the \`Games\` group by default. Change that group with \`--group "My Games"\`.
 
 ## Development
 
 Install the development dependency and run the tests:
 
-```powershell
+\`\`\`powershell
 python -m pip install -r requirements-dev.txt
 python -m pytest
-```
+\`\`\`
 
-The reusable, UI-independent sync planning and safe-write helpers are in `launchpad_scanner/core.py`. The existing CLI remains available while the core is being migrated in stages.
+Project modules:
+
+- \`launchpad_scanner/core.py\` — configuration loading, duplicate detection, preview planning, and safe writing.
+- \`launchpad_scanner/scanners/\` — Steam, Epic, and Start Menu discovery.
+- \`launchpad_scanner/icons.py\` — best-effort Windows icon extraction bridge.
+- \`sync.py\` — command-line interface that uses the shared modules.
+
+The GUI will use this same application core rather than implementing a second scanner.
 
 ## Current limitations
 
@@ -60,10 +67,10 @@ The reusable, UI-independent sync planning and safe-write helpers are in `launch
 
 ## Safety
 
-- Scanning and previewing should not modify `apps.json`.
+- Scanning and previewing should not modify \`apps.json\`.
 - Existing entries are preserved.
 - Malformed configuration data must fail safely rather than being overwritten.
-- Review the preview before using `--write`.
+- Review the preview before using \`--write\`.
 
 ## License
 
