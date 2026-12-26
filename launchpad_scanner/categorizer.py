@@ -11,7 +11,7 @@ _CATEGORY_RULES = (
     ("Communication", ("microsoft teams", "discord", "telegram", "whatsapp", "slack", "zoom", "signal", "skype", "element", "thunderbird", "teams")),
     ("Media", ("spotify", "vlc media player", "vlc", "obs studio", "obs", "audacity", "foobar2000", "musicbee", "itunes", "plex", "jellyfin", "mpv", "kdenlive", "davinci resolve", "handbrake", "paint.net", "gimp", "krita", "blender")),
     ("Productivity", ("microsoft word", "word", "microsoft excel", "excel", "microsoft powerpoint", "powerpoint", "microsoft outlook", "outlook", "onenote", "notion", "obsidian", "todoist", "evernote", "libreoffice", "onlyoffice", "adobe acrobat", "acrobat reader", "foxit pdf", "calibre", "kindle")),
-    ("Utilities", ("7-zip", "winrar", "peazip", "everything", "powertoys", "rufus", "windirstat", "wiztree", "revo uninstaller", "bulk crap uninstaller", "process explorer", "autoruns", "crystaldiskinfo", "crystaldiskmark", "cpu-z", "gpu-z", "hwinfo", "sharex", "greenshot", "ditto", "fences")),
+    ("Utilities", ("7-zip", "winrar", "peazip", "everything", "microsoft powertoys", "powertoys", "rufus", "windirstat", "wiztree", "revo uninstaller", "bulk crap uninstaller", "process explorer", "autoruns", "crystaldiskinfo", "crystaldiskmark", "cpu-z", "gpu-z", "hwinfo", "sharex", "greenshot", "ditto", "fences")),
 )
 
 def _contains_product(text: str, product: str) -> bool:
