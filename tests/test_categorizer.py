@@ -30,3 +30,16 @@ def test_folder_hint_can_categorize_unknown_shortcut():
 def test_specific_matching_does_not_match_inside_larger_words():
     assert categorize_app("Discordian Notes") == "Other"
     assert categorize_app("My Word Processor") == "Other"
+
+def test_metadata_executable_can_improve_category_detection():
+    metadata = {
+        "display_name": "A Browser Shortcut",
+        "display_icon": r"C:\\Program Files\\Mozilla Firefox\\firefox.exe,0",
+        "publisher": "Mozilla",
+    }
+    assert categorize_app("A Browser Shortcut", metadata=metadata) == "Browsers"
+
+
+def test_metadata_does_not_override_unknown_fallback_without_known_signals():
+    metadata = {"display_name": "A Completely Unknown Application", "publisher": "Unknown Vendor"}
+    assert categorize_app("A Completely Unknown Application", fallback="Other", metadata=metadata) == "Other"
