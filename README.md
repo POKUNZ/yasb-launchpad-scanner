@@ -124,8 +124,6 @@ python sync.py --steam-group "Steam Games" --epic-group "Epic Games" --apps-grou
 
 The legacy `--group` option remains available as a shared default for Steam and Epic games. Run `python sync.py --help` to see all available options.
 
-Run `python sync.py --help` to see all available options.
-
 ## Where are the Launchpad entries saved?
 
 By default, the scanner uses your YASB configuration directory:
@@ -164,9 +162,7 @@ Contributions, bug reports, documentation improvements, and feature suggestions 
 3. Follow the development setup below and run the test suite.
 4. Open a [Pull Request](https://github.com/POKUNZ/yasb-launchpad-scanner/pulls) against `feature/core-refactor` for review. Explain what changed, why it is useful, and how you tested it.
 
-Small, focused pull requests are easier to review. Please avoid unrelated formatting changes, include tests for bug fixes or new behavior where practical, and keep the unofficial-project disclaimer intact. By submitting a contribution, you agree that it may be reviewed and considered for inclusion in this project; this is not a transfer of copyright.
-
-> **License status:** This repository does not have an open-source license yet. Until a license is selected and added, the code is not granted general permission for reuse, redistribution, or modification. We welcome discussion and proposed contributions, but please do not assume that a public repository is automatically open source.
+Small, focused pull requests are easier to review. Please avoid unrelated formatting changes, include tests for bug fixes or new behavior where practical, and keep the unofficial-project disclaimer intact.
 
 ## Development
 
@@ -199,4 +195,4 @@ The generated setup executable will be placed in the `release` folder. GitHub Ac
 
 ## License
 
-No open-source license has been selected yet. Until a license is added, making this repository public does not automatically grant permission to redistribute or modify the code.
+This project is licensed under the [MIT License](LICENSE). The license applies to this project's original code and documentation. Third-party dependencies and bundled components remain subject to their respective licenses and notices.
