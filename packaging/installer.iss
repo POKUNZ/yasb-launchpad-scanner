@@ -41,3 +41,90 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: postinstall nowait skipifsilent
+
+[Code]
+function IsVCRedistInstalled: Boolean;
+var
+  Installed: Cardinal;
+  Version: String;
+  InstalledVersion, RequiredVersion: Int64;
+begin
+  Result :=
+    RegQueryDWordValue(
+      HKLM64,
+      'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64',
+      'Installed',
+      Installed
+    ) and (Installed = 1);
+
+  if Result then
+  begin
+    Result := RegQueryStringValue(
+      HKLM64,
+      'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64',
+      'Version',
+      Version
+    );
+    if Result then
+    begin
+      if (Length(Version) > 0) and (Version[1] = 'v') then
+        Delete(Version, 1, 1);
+      Result :=
+        StrToVersion(Version, InstalledVersion) and
+        StrToVersion('14.44.35211.0', RequiredVersion) and
+        (ComparePackedVersion(InstalledVersion, RequiredVersion) >= 0);
+    end;
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  RedistPath: String;
+  ResultCode: Integer;
+begin
+  Result := '';
+
+  if IsVCRedistInstalled then
+    Exit;
+
+  try
+    DownloadTemporaryFile(
+      'https://aka.ms/vc14/vc_redist.x64.exe',
+      'vc_redist.x64.exe',
+      '',
+      nil
+    );
+  except
+    Result := 'The Microsoft Visual C++ x64 Runtime is required. Setup could not download it from Microsoft. Check your internet connection and try again.';
+    Exit;
+  end;
+
+  RedistPath := ExpandConstant('{tmp}\vc_redist.x64.exe');
+  if not Exec(
+    RedistPath,
+    '/install /quiet /norestart',
+    '',
+    SW_SHOW,
+    ewWaitUntilTerminated,
+    ResultCode
+  ) then
+  begin
+    Result := 'Setup could not start the Microsoft Visual C++ Redistributable installer.';
+    Exit;
+  end;
+
+  if (ResultCode <> 0) and (ResultCode <> 3010) and (ResultCode <> 1638) then
+  begin
+    Result := Format('The Microsoft Visual C++ Redistributable installer failed with exit code %d.', [ResultCode]);
+    Exit;
+  end;
+
+  if not IsVCRedistInstalled then
+  begin
+    Result := 'The Microsoft Visual C++ x64 Runtime could not be verified after installation. Setup cannot continue.';
+    Exit;
+  end;
+
+  if ResultCode = 3010 then
+    NeedsRestart := True;
+end;
