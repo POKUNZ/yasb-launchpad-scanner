@@ -63,7 +63,6 @@ jobs:
       # Tag builds include exact upstream source archives matching the
       # Qt/PySide runtime version pinned by this project.
       - name: Prepare and verify Qt corresponding-source archives
-        if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         run: ./packaging/prepare-qt-source-bundle.ps1
 
@@ -81,8 +80,16 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: YASB-Launchpad-Scanner-Setup
-          path: release/YASB-Launchpad-Scanner-Setup.exe
+          name: YASB-Launchpad-Scanner-Release-Candidate
+          path: |
+            release/YASB-Launchpad-Scanner-Setup.exe
+            release/qt-everywhere-src-6.12.1.tar.xz
+            release/pyside-setup-everywhere-src-6.12.1.tar.xz
+            release/QT-CORRESPONDING-SOURCE.md
+            LICENSE
+            THIRD-PARTY-NOTICES.md
+            licenses/LGPL-3.0-only.txt
+            licenses/GPL-3.0-only.txt
           if-no-files-found: error
           retention-days: 14
 
