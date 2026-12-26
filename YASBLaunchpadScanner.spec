@@ -43,20 +43,12 @@ a = Analysis(
 # installer prerequisite instead of copying app-local VC runtime DLLs.
 # The Inno Setup bootstrapper downloads the official x64 package from Microsoft
 # when a sufficiently recent runtime is not already installed.
-VC_RUNTIME_DLLS = {
-    "msvcp140.dll",
-    "msvcp140_1.dll",
-    "msvcp140_2.dll",
-    "msvcp140_atomic_wait.dll",
-    "msvcp140_codecvt_ids.dll",
-    "vcruntime140.dll",
-    "vcruntime140_1.dll",
-    "vcruntime140_2.dll",
-    "concrt140.dll",
-}
+VC_RUNTIME_DLL_PATTERN = re.compile(
+    r"(?i)^(msvcp140.*|vcruntime140.*|concrt140|vcomp140|mfc140.*|msvcr140)\.dll$"
+)
 a.binaries = [
     entry for entry in a.binaries
-    if Path(str(entry[0])).name.lower() not in VC_RUNTIME_DLLS
+    if not VC_RUNTIME_DLL_PATTERN.match(Path(str(entry[0])).name)
 ]
 
 # Preserve the original source path for every file PyInstaller collects.
