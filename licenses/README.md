@@ -26,4 +26,4 @@ The current Windows audit also detects OpenSSL and Qt's Mesa llvmpipe software O
 - `MESA-LLVMPipe-NOTICE.md` — Mesa llvmpipe and Khronos attribution included with Qt's Windows software OpenGL fallback.
 - `BSL-1.0.txt` — Boost Software License 1.0, including the C11 threads emulation attribution.
 
-Microsoft Visual C++ runtime DLLs are also present in the current audit. Their redistribution is subject to Microsoft's Visual Studio license terms and requires verified provenance from an authorized redistributable source. See `THIRD-PARTY-NOTICES.md`; file metadata alone is not proof of redistribution eligibility.
+The installer does not intentionally bundle app-local Microsoft Visual C++ runtime DLLs. If the required x64 runtime (14.44.35211.0 or newer) is not already installed, setup downloads the official Microsoft Redistributable directly from Microsoft and installs it with user approval. Internet access is needed only when the runtime is missing. See `THIRD-PARTY-NOTICES.md` for the deployment rationale.
