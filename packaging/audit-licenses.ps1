@@ -95,6 +95,9 @@ $RequiredNotices = @(
     "_internal\THIRD-PARTY-NOTICES.md",
     "_internal\licenses\README.md",
     "_internal\licenses\LGPL-3.0-only.txt",
+    "_internal\licenses\Apache-2.0.txt",
+    "_internal\licenses\BSL-1.0.txt",
+    "_internal\licenses\MESA-LLVMPipe-NOTICE.md",
     "_internal\licenses\GPL-3.0-only.txt"
 )
 foreach ($Required in $RequiredNotices) {
