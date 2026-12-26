@@ -1,5 +1,11 @@
 # Architecture Notes
 
+## Project origins and stewardship
+
+YASB Launchpad Scanner was originally created by [POKUNZ](https://github.com/POKUNZ) as an independent community utility for YASB Launchpad users. POKUNZ is the original creator and current repository maintainer. The project is open to community contributions; accepted contributors are credited in the repository's [CONTRIBUTORS.md](../CONTRIBUTORS.md).
+
+The project is unofficial and is not affiliated with, endorsed by, sponsored by, or officially maintained by the YASB developers.
+
 ## Current structure
 
 - `sync.py` remains the CLI entry point and delegates to shared modules.
