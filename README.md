@@ -55,22 +55,24 @@ The source code is publicly available. You can clone the repository or download 
 
 Running from source requires Python 3.10+ and the project dependencies. The original project code and documentation are licensed under MIT; third-party dependencies retain their own licenses. See [License](#license) and [Third-Party Notices](THIRD-PARTY-NOTICES.md) for details.
 
-### Windows installer (Not yet available)
+### Windows installer (Release candidate tested; public release pending)
 
-The standalone Windows installer is planned for Milestone 3, but it is not ready for public distribution yet. The source code is already public and can be run from source; the remaining work is focused on validating the Windows binary package and its release requirements.
+A standalone Windows installer candidate has now been built, installed, and launched successfully in a manual test. The application opened and ran on the test machine. However, this candidate is **not yet approved for public distribution**: the remaining clean-Windows, native-dependency, and LGPL release checks must still be completed.
 
 The main items still blocking the installer release are:
 
 - **Qt LGPL replacement test:** We need to verify on a clean Windows machine that a user can replace the bundled Qt libraries with a compatible modified build. The test procedure and evidence report are prepared, but the test has not been run yet.
 - **Native dependency review:** The exact native binaries, their origins, license obligations, and deployment choices still need a release-specific review. This includes validating the Microsoft Visual C++ Redistributable prerequisite and the Universal CRT/API-set files on clean Windows 10 and 11 systems.
-- **Installer validation:** The complete Inno Setup installer flow still needs to be built and tested as a release candidate, including the runtime prerequisite path when the required Microsoft runtime is not already installed.
+- **Clean-Windows installer validation:** The installer candidate has successfully installed and launched on the test machine. The Microsoft Visual C++ Redistributable prerequisite path, including its download/UAC flow when the runtime is missing, still needs verification on a clean Windows environment.
 - **Release materials:** The matching Qt/PySide6 source archives and all third-party notices must be checked against the exact candidate build.
 
 These checks are documented in the [LGPL replacement test procedure](packaging/LGPL-REPLACEMENT-TEST.md), the [LGPL test report](packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md), and the [native dependency review report](packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md). The reports remain marked **NOT RUN** until the required testing and review have actually been completed.
 
 Once all release requirements are complete, the installer will be published on the [GitHub Releases](https://github.com/POKUNZ/yasb-launchpad-scanner/releases) page.
 
-**In short:** The application source is available now. The standalone installer is being held back until its packaging, licensing, and clean-Windows validation are complete.
+**Code-signing note:** The current Windows installer is not digitally signed with an Authenticode certificate. Windows may therefore show an `Unknown publisher` or SmartScreen reputation warning. This is expected for the current unsigned candidate; users should download it only from this project's official GitHub Releases page and review the source code if they prefer to build it themselves. Code signing may be considered for a future release.
+
+**In short:** The application source is available now, and an installer candidate has been tested successfully. The public installer release remains on hold until its licensing, native-dependency, and clean-Windows validation requirements are complete.
 
 ## How it works
 
@@ -223,6 +225,7 @@ After applying changes, open or refresh your YASB Launchpad as needed to see the
 - [x] Automate retrieval and SHA-256 verification of the exact Qt 6.12.1 and Qt for Python (PySide6/Shiboken6) 6.12.1 source archives for tagged releases.
 - [ ] Review the corresponding-source package and all third-party notices for the exact release build.
 - [ ] Verify on a clean Windows machine that users can replace the bundled Qt libraries with compatible modified builds, following the [LGPL replacement test procedure](packaging/LGPL-REPLACEMENT-TEST.md) and recording the result in the [test report](packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md).
+- [ ] Complete the clean-Windows installer and Microsoft Visual C++ Redistributable prerequisite validation.
 - [ ] Finalize and publish the Windows installer and release assets.
 
 The source repository is public and contributions are welcome. Milestone 3 is intentionally left for future work and community contributions, especially licensing review, Windows testing, documentation, and release preparation. **No public Windows installer is available until its release requirements are complete.**
