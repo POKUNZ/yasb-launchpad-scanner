@@ -10,6 +10,8 @@ a = Analysis(
         (str(ROOT / "icons.ps1"), "."),
         (str(ROOT / "LICENSE"), "."),
         (str(ROOT / "THIRD-PARTY-NOTICES.md"), "."),
+        (str(ROOT / "licenses" / "LGPL-3.0-only.txt"), "licenses"),
+        (str(ROOT / "licenses" / "GPL-3.0-only.txt"), "licenses"),
     ],
     hiddenimports=collect_submodules("PySide6"),
     hookspath=[],
