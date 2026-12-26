@@ -10,6 +10,28 @@ YASB Launchpad Scanner is an independent community project created to make appli
 
 > **Unofficial community project.** This project is not affiliated with, endorsed by, sponsored by, or officially maintained by the YASB developers. YASB is a separate project, and all product names and trademarks belong to their respective owners.
 
+## Why I Built This
+
+It started with a small inconvenience in my daily workflow.
+
+I've been using **YASB** to customize my Windows desktop and keep things clean and minimal by hiding application icons from the taskbar. However, I still wanted a convenient way to access my applications without having to search for them through Windows every time.
+
+That's when I started using **YASB Launchpad**.
+
+But there was one problem: Launchpad started out empty.
+
+However, setting up Launchpad meant adding applications manually, one by one. That quickly became tedious, especially when dealing with a large number of installed applications.
+
+So I thought: *Why not automate this?*
+
+That's how **YASB Launchpad Scanner** was born.
+
+I built this tool to scan installed applications, identify them, and organize them into categories so that adding applications to Launchpad becomes much less of a chore.
+
+Instead of spending time manually adding and organizing applications, you can let the scanner do most of the work.
+
+**And that's basically the whole purpose of this app.**
+
 ## Before you start
 
 > [!IMPORTANT]
