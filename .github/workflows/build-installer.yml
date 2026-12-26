@@ -41,15 +41,22 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # Set this repository variable to "true" only after the exact Qt source
-      # package / valid written offer and LGPL replacement test are complete.
-      - name: Enforce Qt LGPL source and replacement readiness
+      # Tag builds include the exact upstream source archives for the Qt and
+      # Qt for Python runtime versions pinned by this project.
+      - name: Prepare and verify Qt corresponding-source archives
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: ./packaging/prepare-qt-source-bundle.ps1
+
+      # Set this repository variable to "true" only after the replaceable-Qt-
+      # library test has been completed and reviewed on a clean Windows machine.
+      - name: Enforce LGPL replaceable-library test
         shell: pwsh
         env:
-          QT_LGPL_SOURCE_BUNDLE_READY: ${{ vars.QT_LGPL_SOURCE_BUNDLE_READY }}
+          QT_LGPL_REPLACEMENT_TEST_PASSED: ${{ vars.QT_LGPL_REPLACEMENT_TEST_PASSED }}
         run: |
-          if ($env:QT_LGPL_SOURCE_BUNDLE_READY -ne "true") {
-            throw "Release blocked: Qt LGPL corresponding-source delivery and the replaceable-library test have not been approved. Complete the source package and replacement test, then set the QT_LGPL_SOURCE_BUNDLE_READY repository variable to true."
+          if ($env:QT_LGPL_REPLACEMENT_TEST_PASSED -ne "true") {
+            throw "Release blocked: the LGPL replaceable-Qt-library test has not been completed and approved. Complete the documented test on a clean Windows machine, then set QT_LGPL_REPLACEMENT_TEST_PASSED to true."
           }
 
       - name: Install Inno Setup
@@ -76,4 +83,12 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: release/YASB-Launchpad-Scanner-Setup.exe
+          files: |
+            release/YASB-Launchpad-Scanner-Setup.exe
+            release/qt-everywhere-src-6.12.1.tar.xz
+            release/pyside-setup-everywhere-src-6.12.1.tar.xz
+            release/QT-CORRESPONDING-SOURCE.md
+            LICENSE
+            THIRD-PARTY-NOTICES.md
+            licenses/LGPL-3.0-only.txt
+            licenses/GPL-3.0-only.txt
