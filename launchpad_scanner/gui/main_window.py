@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QLabel,
     QLineEdit,
+    QListView,
     QListWidget,
     QMainWindow,
     QMessageBox,
@@ -262,7 +263,13 @@ class MainWindow(QMainWindow):
         self.theme_combo = QComboBox()
         self.theme_combo.addItems(["Light", "Dark", "Catppuccin"])
         self.theme_combo.setCurrentText(self.theme_mode if self.theme_mode in ("Light", "Dark", "Catppuccin") else "Dark")
-        self.theme_combo.setMaximumWidth(180)
+        self.theme_combo.setMaximumWidth(200)
+        self.theme_combo.setMinimumHeight(40)
+        self.theme_combo.setMaxVisibleItems(3)
+        theme_popup = QListView()
+        theme_popup.setFrameShape(QFrame.NoFrame)
+        theme_popup.setUniformItemSizes(True)
+        self.theme_combo.setView(theme_popup)
         self.theme_combo.currentTextChanged.connect(self.set_theme_mode)
         theme_row.addWidget(self.theme_combo)
         theme_row.addStretch(1)
