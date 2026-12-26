@@ -65,7 +65,7 @@ if (-not (Test-Path -LiteralPath $CollectionMapPath)) {
 }
 $CollectionEntries = @(Get-Content -LiteralPath $CollectionMapPath -Raw | ConvertFrom-Json)
 function Normalize-CollectionPath([string]$Value) {
-    return $Value.Replace('/', '\\').TrimStart('\\').ToLowerInvariant()
+    return $Value.Replace('/', '\').TrimStart('\').ToLowerInvariant()
 }
 
 Write-Host "Recording version metadata, signatures, source paths, and hashes for every bundled native binary..."
@@ -82,8 +82,8 @@ $NativeFiles = @(Get-ChildItem -LiteralPath $DistDir -Recurse -File | Where-Obje
     $SourceMatches = @($CollectionEntries | Where-Object {
         $Destination = Normalize-CollectionPath ([string]$_.destination)
         $NormalizedRelativePath -eq $Destination -or
-        $NormalizedRelativePath.EndsWith("\\" + $Destination) -or
-        $Destination.EndsWith("\\" + $NormalizedRelativePath)
+        $NormalizedRelativePath.EndsWith('\' + $Destination) -or
+        $Destination.EndsWith('\' + $NormalizedRelativePath)
     })
     $SourcePath = if ($SourceMatches.Count -eq 1) { [string]$SourceMatches[0].source } elseif ($_.Extension -ieq ".exe") { "PyInstaller-generated executable" } else { "UNMAPPED" }
     $CollectionType = if ($SourceMatches.Count -eq 1) { [string]$SourceMatches[0].type } elseif ($_.Extension -ieq ".exe") { "GENERATED" } else { "UNMAPPED" }
