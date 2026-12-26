@@ -1,1 +1,3 @@
-PySide6>=6.7,<7
+# Use the Essentials wheel only: this application imports QtCore, QtGui, and QtWidgets.
+# Pin the audited version so the Windows bundle is reproducible.
+PySide6-Essentials==6.12.1
