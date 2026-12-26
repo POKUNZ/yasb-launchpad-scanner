@@ -58,11 +58,13 @@ class MainWindow(QMainWindow):
         side.setContentsMargins(20, 28, 20, 22)
         side.setSpacing(10)
 
-        brand = QLabel("Launchpad")
+        brand = QLabel("YASB Launchpad Scanner")
         brand.setObjectName("brand")
+        brand.setWordWrap(True)
         side.addWidget(brand)
-        subtitle = QLabel("YASB companion utility")
+        subtitle = QLabel("Community-built Launchpad Companion")
         subtitle.setObjectName("muted")
+        subtitle.setWordWrap(True)
         side.addWidget(subtitle)
         side.addSpacing(28)
 
