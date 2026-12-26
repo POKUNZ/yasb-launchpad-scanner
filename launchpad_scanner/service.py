@@ -16,6 +16,9 @@ def discover_apps(
     start_menu_folders=None,
     include_start_menu: bool = False,
     game_group: str = "Games",
+    steam_group: str | None = None,
+    epic_group: str | None = None,
+    apps_group: str = "Apps",
     only=None,
     exclude=None,
 ) -> list[DiscoveredApp]:
@@ -24,16 +27,23 @@ def discover_apps(
     Games are returned first so duplicate resolution consistently favors launcher
     entries over a same-named Start Menu shortcut.
     """
+    steam_group = (steam_group or game_group).strip() or "Games"
+    epic_group = (epic_group or game_group).strip() or "Games"
+    apps_group = apps_group.strip() or "Apps"
     games = [
-        DiscoveredApp(title, path, icon if icon else None, game_group)
-        for title, path, icon in [*scan_steam(steam_dir), *scan_epic(epic_dir)]
+        DiscoveredApp(title, path, icon if icon else None, steam_group)
+        for title, path, icon in scan_steam(steam_dir)
     ]
+    games.extend(
+        DiscoveredApp(title, path, icon if icon else None, epic_group)
+        for title, path, icon in scan_epic(epic_dir)
+    )
     games.sort(key=lambda app: app.title.casefold())
     if not include_start_menu:
         return games
 
     shortcuts = [
-        DiscoveredApp(title, path, icon, "Apps")
+        DiscoveredApp(title, path, icon, apps_group)
         for title, path, icon in scan_start_menu(start_menu_folders, exclude, only)
     ]
     shortcuts.sort(key=lambda app: app.title.casefold())
