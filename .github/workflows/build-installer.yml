@@ -41,13 +41,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # Tag builds include the exact upstream source archives for the Qt and
-      # Qt for Python runtime versions pinned by this project.
-      - name: Prepare and verify Qt corresponding-source archives
-        if: startsWith(github.ref, 'refs/tags/')
-        shell: pwsh
-        run: ./packaging/prepare-qt-source-bundle.ps1
-
       # Set this repository variable to "true" only after the replaceable-Qt-
       # library test has been completed and reviewed on a clean Windows machine.
       - name: Enforce LGPL replaceable-library test
@@ -58,6 +51,13 @@ jobs:
           if ($env:QT_LGPL_REPLACEMENT_TEST_PASSED -ne "true") {
             throw "Release blocked: the LGPL replaceable-Qt-library test has not been completed and approved. Complete the documented test on a clean Windows machine, then set QT_LGPL_REPLACEMENT_TEST_PASSED to true."
           }
+
+      # Tag builds include the exact upstream source archives for the Qt and
+      # Qt for Python runtime versions pinned by this project.
+      - name: Prepare and verify Qt corresponding-source archives
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: ./packaging/prepare-qt-source-bundle.ps1
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
@@ -79,7 +79,7 @@ jobs:
           retention-days: 14
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/') && vars.QT_LGPL_SOURCE_BUNDLE_READY == 'true'
+        if: startsWith(github.ref, 'refs/tags/') && vars.QT_LGPL_REPLACEMENT_TEST_PASSED == 'true'
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
