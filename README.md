@@ -18,3 +18,7 @@ Games go into the "Games" group; change it with `--group`.
 - Icons are best effort; some entries may have none.
 - Does not remove uninstalled games.
 - Not for YASB 3.0, whose Launchpad reads the Windows Start menu instead.
+
+## Options
+- `--apps --only Word Zoom`: add only Start Menu apps whose name matches.
+- `--apps` skips most Windows system tools and documentation.

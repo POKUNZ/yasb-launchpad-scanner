@@ -1,4 +1,4 @@
-"""Add installed Steam/Epic games to the YASB 2.x Launchpad (unofficial)."""
+﻿"""Add installed Steam/Epic games to the YASB 2.x Launchpad (unofficial)."""
 import argparse, json, os, re, shutil, subprocess, tempfile, time
 from pathlib import Path
 
@@ -53,15 +53,41 @@ def epic_games(manifests):
         except (ValueError, KeyError, OSError) as e:
             print(f"skip {item.name}: {e}")
 
-JUNK = re.compile(r"uninstall|read ?me|\bhelp\b|\bmanual\b|documentation|license|release notes|website|microsoft edge", re.I)
+JUNK = re.compile(
+    r"uninstall|read ?me|\bhelp\b|\bmanuals?\b|documentation|license|release notes|website"
+    r"|microsoft edge|administrative tools|odbc data sources|\bmsys2\b|module docs?"
+    r"|python .*manuals?|install additional tools|command prompt|developer powershell"
+    r"|x64 native tools|x86 native tools|debuggable package manager"
+    r"|windows software development kit|windows powershell|powershell ise"
+    r"|registry editor|performance monitor|resource monitor|system configuration"
+    r"|system information|task scheduler|\bservices\b|steps recorder"
+    r"|recovery\s*drive|remote desktop connection|component services|computer management"
+    r"|defragment and optimize drives|disk cleanup|memory diagnostics?|iscsi initiator|event viewer"
+    r"|windows defender firewall|windows media player|on-screen keyboard|character map"
+    r"|math input panel|windows fax|voice\s*access|\bwsl\b|windows tools"
+    r"|user guide\b|getting started\b|sample\b|release information|configuraci[oó]n"
+    r"|htdocs folder",
+    re.I)
 
 
-def start_apps(folders, exclude):
+def start_apps(folders, exclude, only):
     for folder in folders:
+        if not folder.is_dir():
+            continue
         for lnk in folder.rglob("*.lnk"):
             name = lnk.stem
-            if not JUNK.search(name) and not any(x.lower() in name.lower() for x in exclude):
-                yield name, str(lnk), lnk
+            try:
+                rel = str(lnk.relative_to(folder))
+            except ValueError:
+                rel = str(lnk)
+            hay = f"{name} {rel}"
+            if JUNK.search(name) or JUNK.search(rel):
+                continue
+            if any(x.lower() in name.lower() for x in exclude):
+                continue
+            if only and not any(x.lower() in name.lower() for x in only):
+                continue
+            yield name, str(lnk), lnk
 
 
 def extract_icons(jobs):
@@ -92,6 +118,7 @@ def main():
     ap.add_argument("--epic", type=Path,
                     default=Path(r"C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests"))
     ap.add_argument("--apps", action="store_true", help="also add Start Menu apps")
+    ap.add_argument("--only", nargs="+", default=[], help="only add apps whose name contains one of these (case-insensitive); games are not affected")
     ap.add_argument("--exclude", nargs="*", default=[], help="app names to skip")
     ap.add_argument("--start-menu", type=Path, nargs="*", default=[
         Path(os.environ.get(var, fallback)) / "Microsoft/Windows/Start Menu/Programs"
@@ -109,7 +136,7 @@ def main():
     by_name = lambda g: g[0].lower()
     found = [(*g, a.group) for g in sorted([*steam_games(a.steam), *epic_games(a.epic)], key=by_name)]
     if a.apps:  # games come first, so a same-named app is skipped
-        found += [(*x, "Apps") for x in sorted(start_apps(a.start_menu, a.exclude), key=by_name)]
+        found += [(*x, "Apps") for x in sorted(start_apps(a.start_menu, a.exclude, a.only), key=by_name)]
     for title, path, icon, group in found:
         if path in paths or key(title) in titles:
             continue
