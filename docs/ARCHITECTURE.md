@@ -2,34 +2,37 @@
 
 ## Current structure
 
-- `sync.py` is the existing CLI entry point and currently contains the legacy discovery and write workflow.
-- `launchpad_scanner/core.py` now contains reusable, UI-independent configuration loading, title normalization, duplicate planning, and safe apply/write helpers.
-- `tests/test_core.py` covers the new core helpers.
-- `icons.ps1` extracts Windows icons from executable and shortcut files.
-- `requirements-dev.txt` declares the test dependency.
+- \`sync.py\` remains the CLI entry point and delegates to shared modules.
+- \`launchpad_scanner/core.py\` contains config path resolution, safe config loading, title normalization, duplicate-aware planning, and backup-first atomic writing.
+- \`launchpad_scanner/scanners/steam.py\` discovers installed Steam games and library folders.
+- \`launchpad_scanner/scanners/epic.py\` discovers Epic games from launcher manifests.
+- \`launchpad_scanner/scanners/start_menu.py\` discovers Start Menu shortcuts and applies the existing filters.
+- \`launchpad_scanner/icons.py\` invokes the existing PowerShell icon extraction helper.
+- \`icons.ps1\` extracts Windows icons from executable and shortcut files.
+- \`tests/\` contains core and scanner tests.
+- \`.github/workflows/tests.yml\` runs the test suite on Windows and Linux with Python 3.10–3.12.
 
 ## Milestone 1 progress
 
-### Completed in the development branch
+### Implemented in the development branch
 
-1. Created the `feature/core-refactor` branch so work does not land directly on `main`.
-2. Added the initial architecture plan.
-3. Added reusable core primitives:
+1. Created \`feature/core-refactor\` so work does not land directly on \`main\`.
+2. Added reusable core primitives:
    - YASB config path resolution;
-   - safe loading and validation of `apps.json`;
+   - safe loading and validation of \`apps.json\`;
    - normalized title matching;
    - duplicate-aware, side-effect-free sync planning;
    - backup-first, atomic JSON writing.
-4. Added automated tests for the core behavior.
-5. Improved the README with a friendly PowerShell quick start, development instructions, limitations, an explicit unofficial-project disclaimer, and a note that public visibility is not itself an open-source license.
+3. Split Steam, Epic, and Start Menu discovery into independent scanner modules.
+4. Migrated \`sync.py\` to use the shared core and scanner modules while retaining its existing CLI options.
+5. Kept PowerShell icon extraction as a separate best-effort helper.
+6. Added automated tests for core planning/writing and scanner parsing/filtering.
+7. Added GitHub Actions test jobs for Windows and Linux.
+8. Improved the README with a friendly PowerShell quick start, development instructions, limitations, an explicit unofficial-project disclaimer, and a note that public visibility is not itself an open-source license.
 
-### Still to do
+### Verification status
 
-1. Move Steam, Epic, and Start Menu discovery into dedicated scanner modules.
-2. Migrate the existing CLI to use the shared core without changing its arguments or behavior.
-3. Add tests for scanner parsing/filtering and CLI preview behavior.
-4. Verify the test suite and Windows-specific behavior on a real Windows machine.
-5. Begin the PySide6 Fluent-inspired GUI only after the shared core and CLI migration are stable.
+The workflow is configured to run on pushes to this feature branch and pull requests to \`main\`. The current run should be checked before merging. Real Steam/Epic installations and PowerShell icon extraction still require verification on Windows.
 
 ## Existing behavior to preserve
 
@@ -38,8 +41,8 @@
 - Start Menu shortcuts are optional and filtered by the existing exclusion rules.
 - Games are processed before Start Menu apps.
 - Existing entries are checked by path and normalized title to avoid duplicates.
-- Preview-only is the default. Writing requires `--write`.
-- Existing `apps.json` is backed up before it is replaced.
+- Preview-only is the default. Writing requires \`--write\`.
+- Existing \`apps.json\` is backed up before it is replaced.
 - Icon extraction remains a Windows PowerShell operation.
 
 ## Safety and compatibility constraints
@@ -48,9 +51,9 @@
 - Never replace an existing configuration without a successful backup when one exists.
 - Preserve unrelated existing Launchpad entries.
 - Do not silently remove entries.
-- Treat malformed JSON as an error; do not overwrite it.
+- Treat malformed configuration as an error; do not overwrite it.
 - Keep the current CLI available.
-- Do not claim YASB 3.x compatibility. The current README documents the tool for YASB 2.x only, with the v2.1.0 format checked using fake data.
+- Do not claim YASB 3.x compatibility. The current README documents the tool for YASB 2.x only, with the v2.1.0 format checked using test data.
 
 ## GUI direction
 
