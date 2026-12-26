@@ -48,6 +48,19 @@ $QtFiles = @($Files | Where-Object {
 })
 $QtFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "qt-bundled-files.csv")
 
+$RequiredQtFiles = @(
+    "_internal\\PySide6\\Qt6Core.dll",
+    "_internal\\PySide6\\Qt6Gui.dll",
+    "_internal\\PySide6\\Qt6Widgets.dll",
+    "_internal\\PySide6\\plugins\\platforms\\qwindows.dll"
+)
+$BundledPaths = @($Files | ForEach-Object { $_.RelativePath })
+foreach ($RequiredQt in $RequiredQtFiles) {
+    if ($RequiredQt -notin $BundledPaths) {
+        throw "Expected Qt runtime component is missing from the frozen application: $RequiredQt"
+    }
+}
+
 $RequiredNotices = @(
     "LICENSE",
     "THIRD-PARTY-NOTICES.md",
