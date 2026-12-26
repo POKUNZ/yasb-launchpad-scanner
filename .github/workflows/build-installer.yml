@@ -41,25 +41,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # This flag is only an administrative release gate. It must not be set
-      # until the documented replacement test has actually passed.
-      - name: Enforce LGPL replaceable-library test
-        shell: pwsh
-        env:
-          QT_LGPL_REPLACEMENT_TEST_PASSED: ${{ vars.QT_LGPL_REPLACEMENT_TEST_PASSED }}
-        run: |
-          if ($env:QT_LGPL_REPLACEMENT_TEST_PASSED -ne "true") {
-            throw "Release blocked: complete packaging/LGPL-REPLACEMENT-TEST.md and record the evidence before setting QT_LGPL_REPLACEMENT_TEST_PASSED to true."
-          }
-          $ReportPath = "packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md"
-          if (-not (Test-Path -LiteralPath $ReportPath)) {
-            throw "Release blocked: the LGPL replacement test report is missing."
-          }
-          $Report = Get-Content -LiteralPath $ReportPath -Raw
-          if (-not $Report.Contains("Status: PASS")) {
-            throw "Release blocked: the LGPL replacement test report is not marked Status: PASS."
-          }
-
       # Tag builds include exact upstream source archives matching the
       # Qt/PySide runtime version pinned by this project.
       - name: Prepare and verify Qt corresponding-source archives
@@ -95,6 +76,26 @@ jobs:
             licenses/MESA-LLVMPipe-NOTICE.md
           if-no-files-found: error
           retention-days: 14
+
+      # Manual workflow_dispatch runs create testable release-candidate
+      # artifacts. Only tag builds must pass this gate before publication.
+      - name: Enforce LGPL replaceable-library test
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          QT_LGPL_REPLACEMENT_TEST_PASSED: ${{ vars.QT_LGPL_REPLACEMENT_TEST_PASSED }}
+        run: |
+          if ($env:QT_LGPL_REPLACEMENT_TEST_PASSED -ne "true") {
+            throw "Release blocked: complete packaging/LGPL-REPLACEMENT-TEST.md and record the evidence before setting QT_LGPL_REPLACEMENT_TEST_PASSED to true."
+          }
+          $ReportPath = "packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md"
+          if (-not (Test-Path -LiteralPath $ReportPath)) {
+            throw "Release blocked: the LGPL replacement test report is missing."
+          }
+          $Report = Get-Content -LiteralPath $ReportPath -Raw
+          if (-not $Report.Contains("Status: PASS")) {
+            throw "Release blocked: the LGPL replacement test report is not marked Status: PASS."
+          }
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/') && vars.QT_LGPL_REPLACEMENT_TEST_PASSED == 'true'
