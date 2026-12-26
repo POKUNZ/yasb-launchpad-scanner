@@ -9,14 +9,13 @@ import shutil
 from PySide6.QtCore import QSettings, Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
+    QButtonGroup,
     QCheckBox,
-    QComboBox,
     QFrame,
     QHBoxLayout,
     QHeaderView,
     QLabel,
     QLineEdit,
-    QListView,
     QListWidget,
     QMainWindow,
     QMessageBox,
@@ -260,18 +259,19 @@ class MainWindow(QMainWindow):
         )
         theme_row = QHBoxLayout()
         theme_row.addWidget(QLabel("Theme"))
-        self.theme_combo = QComboBox()
-        self.theme_combo.addItems(["Light", "Dark", "Catppuccin"])
-        self.theme_combo.setCurrentText(self.theme_mode if self.theme_mode in ("Light", "Dark", "Catppuccin") else "Dark")
-        self.theme_combo.setMaximumWidth(200)
-        self.theme_combo.setMinimumHeight(40)
-        self.theme_combo.setMaxVisibleItems(3)
-        theme_popup = QListView()
-        theme_popup.setFrameShape(QFrame.NoFrame)
-        theme_popup.setUniformItemSizes(True)
-        self.theme_combo.setView(theme_popup)
-        self.theme_combo.currentTextChanged.connect(self.set_theme_mode)
-        theme_row.addWidget(self.theme_combo)
+        self.theme_mode = self.theme_mode if self.theme_mode in ("Light", "Dark", "Catppuccin") else "Catppuccin"
+        self.theme_group = QButtonGroup(self)
+        self.theme_group.setExclusive(True)
+        for mode in ("Light", "Dark", "Catppuccin"):
+            option = QPushButton(mode)
+            option.setObjectName("themeOption")
+            option.setCheckable(True)
+            option.setMinimumWidth(118)
+            option.setMinimumHeight(40)
+            self.theme_group.addButton(option)
+            theme_row.addWidget(option)
+            option.setChecked(mode == self.theme_mode)
+            option.clicked.connect(lambda checked=False, selected=mode: self.set_theme_mode(selected))
         theme_row.addStretch(1)
         appearance_layout.addLayout(theme_row)
         layout.addWidget(appearance)
