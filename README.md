@@ -207,6 +207,10 @@ After applying changes, open or refresh your YASB Launchpad as needed to see the
 
 ### Milestone 3 — Public Binary Release (In Progress)
 - [ ] Complete the release-specific review of bundled Qt modules, plugins, and native dependencies.
+- [x] Generate a native-binary inventory with file versions and SHA-256 hashes for the Windows build.
+- [x] Document the detected OpenSSL and Mesa llvmpipe components and include their license notices in the frozen application.
+- [ ] Verify the provenance and redistribution eligibility of the bundled Microsoft Visual C++ runtime DLLs.
+- [ ] Verify the source and deployment strategy for the bundled Universal CRT and API-set forwarder DLLs.
 - [x] Automate retrieval and SHA-256 verification of the exact Qt 6.12.1 and Qt for Python (PySide6/Shiboken6) 6.12.1 source archives for tagged releases.
 - [ ] Review the corresponding-source package and all third-party notices for the exact release build.
 - [ ] Verify on a clean Windows machine that users can replace the bundled Qt libraries with compatible modified builds, following the [LGPL replacement test procedure](packaging/LGPL-REPLACEMENT-TEST.md) and recording the result in the [test report](packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md).
