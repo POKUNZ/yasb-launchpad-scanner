@@ -80,7 +80,7 @@ jobs:
       # Manual workflow_dispatch runs create testable release-candidate
       # artifacts. Only tag builds must pass this gate before publication.
       - name: Enforce LGPL replaceable-library test
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         env:
           QT_LGPL_REPLACEMENT_TEST_PASSED: ${{ vars.QT_LGPL_REPLACEMENT_TEST_PASSED }}
@@ -98,7 +98,7 @@ jobs:
           }
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/') && vars.QT_LGPL_REPLACEMENT_TEST_PASSED == 'true'
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && vars.QT_LGPL_REPLACEMENT_TEST_PASSED == 'true'
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
