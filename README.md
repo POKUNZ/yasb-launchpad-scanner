@@ -195,4 +195,4 @@ The generated setup executable will be placed in the `release` folder. GitHub Ac
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE). The license applies to this project's original code and documentation. Third-party dependencies and bundled components remain subject to their respective licenses and notices.
+This project is licensed under the [MIT License](LICENSE), copyright (c) 2026 POKUNZ. The license applies to this project's original code and documentation only. Third-party dependencies and bundled components remain subject to their own licenses and notices; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the dependency inventory and release checks.
