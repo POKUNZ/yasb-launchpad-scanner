@@ -12,18 +12,16 @@ This report records the release-specific review of every native binary in the Wi
 - Candidate installer SHA-256:
 - Windows target versions tested:
 
-## Microsoft Visual C++ runtime
+## Microsoft Visual C++ runtime prerequisite
 
-- Native inventory reviewed:
-- Exact DLL paths, versions, and SHA-256 values:
-- PyInstaller source paths from `pyinstaller-collection-map.json`:
-- Authenticode status and signer:
-- Origin of each redistributed DLL or official Redistributable package:
-- Applicable Microsoft license terms and redistribution eligibility confirmed:
-- Deployment choice (official prerequisite / app-local files / other):
-- Clean-machine installation and launch result:
+- Confirmed no app-local `MSVCP140*.dll`, `VCRUNTIME140*.dll`, or `CONCRT140.dll` files are present in the candidate:
+- Microsoft Visual C++ x64 Redistributable version detected on clean test machine before setup:
+- Official Microsoft download used if the runtime was missing:
+- UAC/elevation and installation result:
+- Registry version after installation:
+- Application startup and scanner smoke test after installation:
 
-Version metadata and a Microsoft signature do not, by themselves, prove that the publisher is eligible to redistribute a particular file. Record the basis for redistribution or use an official Microsoft prerequisite downloaded from Microsoft at installation time.
+The installer checks for version 14.44.35211.0 or newer and downloads the official Microsoft x64 package directly from Microsoft if needed. The project does not host or bundle the Microsoft installer package or app-local VC runtime DLLs. Microsoft states that runtime redistribution is limited to licensed Visual Studio users; the project avoids relying on app-local runtime redistribution.
 
 ## Universal CRT and API-set forwarders
 
