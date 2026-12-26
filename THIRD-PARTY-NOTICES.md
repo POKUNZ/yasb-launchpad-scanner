@@ -8,11 +8,13 @@ The root `LICENSE` (MIT) applies only to original project code and documentation
 
 | Component | Version in the audited build | Purpose | License route |
 |---|---:|---|---|
-| Qt for Python — PySide6 Essentials | 6.12.1 | Python bindings for QtCore, QtGui, and QtWidgets | The project intends to use the LGPLv3 option available for the community distribution. |
+| Qt for Python — PySide6 Essentials | 6.12.1 | Python bindings for the Qt modules imported by the GUI | The project intends to use the LGPLv3 option available for the community distribution. |
 | Shiboken6 | 6.12.1 | Runtime support for PySide6 | LGPLv3 option, subject to the exact upstream component terms. |
 | Qt 6 libraries and required plugins | 6.12.1 | GUI framework and Windows platform integration | Component-specific Qt licensing applies. The actual modules, plugins, and bundled native dependencies must be inventoried for every release. |
 
 The GUI uses the Essentials distribution rather than the full PySide6 meta-package. The build is configured to collect imported Qt modules rather than every PySide6 submodule. This is intended to avoid bundling unrelated Addons, WebEngine, PDF, Designer, and QML components. The Windows audit workflow checks the actual frozen output; its report, not this declaration, is the evidence of what a particular build contains.
+
+The most recently reviewed Windows audit snapshot detected native Qt runtime files for QtCore, QtGui, QtWidgets, QtNetwork, and QtSvg, plus plugin families for Windows platforms, image formats, icon engines, TLS backends, network information, styles, and generic integration. This is an observed bundle inventory, not a declaration that every detected plugin is required at runtime or that every file has identical licensing. Review the exact `qt-bundled-files.csv` and `qt-native-binaries.csv` artifacts for each build, then verify the upstream license and notice for every shipped module, plugin, and native dependency.
 
 ## Qt / PySide6 license information
 
@@ -47,7 +49,7 @@ The Inno Setup publisher currently describes a commercial user as a for-profit o
 For every Windows binary release:
 
 1. Use the exact dependency versions recorded by the Windows audit workflow.
-2. Review `python-package-licenses.json`, `runtime-package-licenses.json`, `bundled-files.csv`, `bundled-license-files.csv`, and `qt-bundled-files.csv`.
+2. Review `python-package-licenses.json`, `runtime-package-licenses.json`, `bundled-files.csv`, `bundled-license-files.csv`, `qt-bundled-files.csv`, and `qt-native-binaries.csv`.
 3. Confirm no unused Qt modules, plugins, or optional wheels have entered the bundle.
 4. Identify the licenses and notices for every Qt module, plugin, and third-party native library actually shipped. Include the applicable notices and license texts in the installed application.
 5. Verify that users can replace the bundled LGPL Qt libraries with interface-compatible builds and run the application with those replacements.
