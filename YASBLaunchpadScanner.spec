@@ -12,6 +12,9 @@ a = Analysis(
         (str(ROOT / "licenses" / "README.md"), "licenses"),
         (str(ROOT / "licenses" / "LGPL-3.0-only.txt"), "licenses"),
         (str(ROOT / "licenses" / "GPL-3.0-only.txt"), "licenses"),
+        (str(ROOT / "licenses" / "Apache-2.0.txt"), "licenses"),
+        (str(ROOT / "licenses" / "BSL-1.0.txt"), "licenses"),
+        (str(ROOT / "licenses" / "MESA-LLVMPipe-NOTICE.md"), "licenses"),
     ],
     # PyInstaller's PySide6 hooks collect modules reached by static imports.
     # Do not collect every PySide6 submodule: that pulls in unused Qt modules,
