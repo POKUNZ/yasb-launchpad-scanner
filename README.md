@@ -59,6 +59,8 @@ Running from source requires Python 3.10+ and the project dependencies. The orig
 
 A standalone Windows installer candidate has now been built, installed, and launched successfully in a manual test. The application opened and ran on the test machine. However, this candidate is **not yet approved for public distribution**: the remaining clean-Windows, native-dependency, and LGPL release checks must still be completed.
 
+A manual smoke test of the current installer candidate has also been completed on the maintainer's Windows machine: installation succeeded, the application launched and ran, and the uninstaller completed successfully. The expected per-user installation directory was then checked under `%LOCALAPPDATA%\\Programs` and the application folder was absent. This does not replace clean-Windows testing or the release-specific dependency and LGPL checks. Start Menu/Desktop shortcut cleanup and preservation of user data have not yet been separately verified.
+
 The main items still blocking the installer release are:
 
 - **Qt LGPL replacement test:** We need to verify on a clean Windows machine that a user can replace the bundled Qt libraries with a compatible modified build. The test procedure and evidence report are prepared, but the test has not been run yet.
@@ -225,6 +227,8 @@ After applying changes, open or refresh your YASB Launchpad as needed to see the
 - [x] Automate retrieval and SHA-256 verification of the exact Qt 6.12.1 and Qt for Python (PySide6/Shiboken6) 6.12.1 source archives for tagged releases.
 - [ ] Review the corresponding-source package and all third-party notices for the exact release build.
 - [ ] Verify on a clean Windows machine that users can replace the bundled Qt libraries with compatible modified builds, following the [LGPL replacement test procedure](packaging/LGPL-REPLACEMENT-TEST.md) and recording the result in the [test report](packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md).
+- [ ] Verify that the uninstaller removes its Start Menu and optional Desktop shortcuts.
+- [ ] Verify that uninstall does not remove or alter YASB configuration or other user data.
 - [ ] Complete the clean-Windows installer and Microsoft Visual C++ Redistributable prerequisite validation.
 - [ ] Finalize and publish the Windows installer and release assets.
 
