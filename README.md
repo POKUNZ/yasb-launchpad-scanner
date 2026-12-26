@@ -209,8 +209,8 @@ After applying changes, open or refresh your YASB Launchpad as needed to see the
 - [ ] Complete the release-specific review of bundled Qt modules, plugins, and native dependencies.
 - [x] Generate a native-binary inventory with file versions and SHA-256 hashes for the Windows build.
 - [x] Document the detected OpenSSL and Mesa llvmpipe components and include their license notices in the frozen application.
-- [ ] Verify the provenance and redistribution eligibility of the bundled Microsoft Visual C++ runtime DLLs.
-- [ ] Verify the source and deployment strategy for the bundled Universal CRT and API-set forwarder DLLs.
+- [ ] Verify the provenance and redistribution eligibility of the bundled Microsoft Visual C++ runtime DLLs as recorded in the [native dependency review report](packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md).
+- [ ] Verify the source and deployment strategy for the bundled Universal CRT and API-set forwarder DLLs in the [native dependency review report](packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md).
 - [x] Automate retrieval and SHA-256 verification of the exact Qt 6.12.1 and Qt for Python (PySide6/Shiboken6) 6.12.1 source archives for tagged releases.
 - [ ] Review the corresponding-source package and all third-party notices for the exact release build.
 - [ ] Verify on a clean Windows machine that users can replace the bundled Qt libraries with compatible modified builds, following the [LGPL replacement test procedure](packaging/LGPL-REPLACEMENT-TEST.md) and recording the result in the [test report](packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md).
@@ -250,14 +250,15 @@ This builds the frozen application, audits the exact bundled files, prepares the
 
 The same candidate can be built from GitHub Actions using **Actions → Build Windows installer → Run workflow**. A manual run uploads the installer and audit/source artifacts for testing; it does not publish a GitHub Release.
 
-After the clean-Windows LGPL replacement test has actually passed, complete `packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md` with the exact line `Status: PASS`. For a locally release-gated build, set the repository-equivalent environment flag and pass `-RequireReleaseGate`:
+Before a release-gated build, both reviews must actually pass: complete `packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md` and [the native dependency review report](packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md), each with the exact line `Status: PASS`. For a locally release-gated build, set both environment flags and pass `-RequireReleaseGate`:
 
 ~~~powershell
 $env:QT_LGPL_REPLACEMENT_TEST_PASSED = "true"
+$env:NATIVE_DEPENDENCY_REVIEW_PASSED = "true"
 powershell -ExecutionPolicy Bypass -File packaging/build-windows.ps1 -RequireReleaseGate
 ~~~
 
-The environment flag is an administrative safeguard, not a substitute for the documented test or a legal review. Tagged GitHub Releases are published only after the report and repository variable both pass the release gate.
+The environment flag is an administrative safeguard, not a substitute for the documented test or a legal review. Tagged GitHub Releases are published only after both reports and both repository variables pass the release gate.
 
 ### Project structure
 
