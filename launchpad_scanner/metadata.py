@@ -12,8 +12,8 @@ from typing import Iterable
 def normalize_app_name(value: str) -> str:
     """Normalize display names conservatively for exact metadata matching."""
     text = str(value or "").casefold().replace("&", " and ")
+    text = re.sub(r"\s*\((?:x64|x86|64-bit|32-bit|arm64)\)\s*$", " ", text)
     text = re.sub(r"\b(?:x64|x86|64-bit|32-bit|arm64)\b", " ", text)
-    text = re.sub(r"\s*\([^)]*\)\s*$", " ", text)
     return re.sub(r"[^a-z0-9]+", "", text)
 
 
