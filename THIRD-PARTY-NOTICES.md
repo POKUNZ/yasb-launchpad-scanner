@@ -91,6 +91,8 @@ For every Windows binary release:
 8. Attach or otherwise provide the exact corresponding Qt source package (and any modifications) for the release, or establish a legally sufficient written offer and fulfillment process before distribution.
 9. Re-check the Inno Setup terms applicable to the exact compiler version and the project's actual use.
 
-The release-specific review evidence is recorded in [NATIVE-DEPENDENCY-REVIEW-REPORT.md](packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md). The GitHub Release workflow requires that report and the LGPL replacement test report to be marked `Status: PASS` before publishing.\n\nThe automated audit is an inventory and release gate, not a legal opinion or certification. Package metadata can be incomplete. If any component's license or the LGPL replacement/source obligations are unclear, do not distribute the installer until reviewed by someone qualified to assess open-source licensing.
+The release-specific review evidence is recorded in [NATIVE-DEPENDENCY-REVIEW-REPORT.md](packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md). The GitHub Release workflow requires that report and the LGPL replacement test report to be marked `Status: PASS` before publishing.
+
+The automated audit is an inventory and release gate, not a legal opinion or certification. Package metadata can be incomplete. If any component's license or the LGPL replacement/source obligations are unclear, do not distribute the installer until reviewed by someone qualified to assess open-source licensing.
 
 This document is informational and is not legal advice.
