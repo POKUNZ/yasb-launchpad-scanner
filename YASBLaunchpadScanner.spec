@@ -1,5 +1,4 @@
 from pathlib import Path
-from PyInstaller.utils.hooks import collect_submodules
 
 ROOT = Path(SPECPATH)
 a = Analysis(
@@ -10,10 +9,14 @@ a = Analysis(
         (str(ROOT / "icons.ps1"), "."),
         (str(ROOT / "LICENSE"), "."),
         (str(ROOT / "THIRD-PARTY-NOTICES.md"), "."),
+        (str(ROOT / "licenses" / "README.md"), "licenses"),
         (str(ROOT / "licenses" / "LGPL-3.0-only.txt"), "licenses"),
         (str(ROOT / "licenses" / "GPL-3.0-only.txt"), "licenses"),
     ],
-    hiddenimports=collect_submodules("PySide6"),
+    # PyInstaller's PySide6 hooks collect modules reached by static imports.
+    # Do not collect every PySide6 submodule: that pulls in unused Qt modules,
+    # plugins, and QML trees, increasing the redistribution/licensing surface.
+    hiddenimports=[],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
