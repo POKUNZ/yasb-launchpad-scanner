@@ -428,10 +428,10 @@ class MainWindow(QMainWindow):
             self.results.insertRow(row)
             duplicate = (app.title, app.path) in duplicate_keys
             check = QTableWidgetItem()
+            # Keep duplicate rows selectable for grouping recovery. Apply still
+            # filters duplicates through the sync plan, so they cannot be re-added.
             check.setFlags(Qt.ItemIsEnabled | Qt.ItemIsUserCheckable)
             check.setCheckState(Qt.Unchecked if duplicate else Qt.Checked)
-            if duplicate:
-                check.setFlags(Qt.ItemIsEnabled)
             self.results.setItem(row, 0, check)
             self.results.setItem(row, 1, QTableWidgetItem(app.title))
             source = "Steam" if app.path.startswith("steam://") else (
@@ -493,8 +493,7 @@ class MainWindow(QMainWindow):
         selected_rows = []
         for row, app in enumerate(self.discovered):
             check = self.results.item(row, 0)
-            status = self.results.item(row, 4)
-            if check and check.checkState() == Qt.Checked and status and status.text() == "Ready":
+            if check and check.checkState() == Qt.Checked:
                 selected_rows.append(row)
         if not selected_rows:
             QMessageBox.information(
