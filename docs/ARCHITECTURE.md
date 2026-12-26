@@ -28,7 +28,10 @@
 5. Kept PowerShell icon extraction as a separate best-effort helper.
 6. Added automated tests for core planning/writing, scanner parsing/filtering, and CLI preview/write behavior.
 7. Added GitHub Actions test jobs for Windows and Linux.
-8. Improved the README with a friendly PowerShell quick start, module overview, development instructions, limitations, an explicit unofficial-project disclaimer, and a note that public visibility is not itself an open-source license.
+8. Added the shared application discovery service so neither interface needs to own scanner orchestration.
+9. Added the first PySide6 GUI shell with Overview, Library Scanner, Backup Manager, and Settings pages. Scanning and applying run in a background worker; the preview supports selecting entries before applying.
+10. Added optional GUI dependencies and README launch instructions.
+11. Improved the README with a friendly PowerShell quick start, module overview, development instructions, limitations, an explicit unofficial-project disclaimer, and a note that public visibility is not itself an open-source license.
 
 ### Verification status
 
@@ -57,4 +60,4 @@ The workflow is configured to run on pushes to this feature branch and pull requ
 
 ## GUI direction
 
-The selected direction is a Windows Fluent-inspired desktop interface using PySide6. The GUI will call the shared application layer; it must not duplicate scanner or file-writing logic. Potentially slow scans will run away from the UI thread. The first GUI milestone should provide scan, review/selection, and explicit apply actions.
+The selected direction is a Windows Fluent-inspired desktop interface using PySide6. The initial GUI shell now calls the shared application service and core. Potentially slow scans and writes run in a QThread worker. The first pass includes source selection, preview, selective apply, backup listing/restoration, and configuration-folder access. It still needs a local Windows visual/functional review and iterative polish.
