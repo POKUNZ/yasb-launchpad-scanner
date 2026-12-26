@@ -57,11 +57,20 @@ Running from source requires Python 3.10+ and the project dependencies. The orig
 
 ### Windows installer (Not yet available)
 
-A standalone Windows installer is planned for Milestone 3. It is not available yet while the release packaging is being reviewed, including the exact Qt/PySide6 components, bundled native dependencies, third-party notices, LGPL library-replacement rights, and corresponding-source delivery requirements.
+The standalone Windows installer is planned for Milestone 3, but it is not ready for public distribution yet. The source code is already public and can be run from source; the remaining work is focused on validating the Windows binary package and its release requirements.
+
+The main items still blocking the installer release are:
+
+- **Qt LGPL replacement test:** We need to verify on a clean Windows machine that a user can replace the bundled Qt libraries with a compatible modified build. The test procedure and evidence report are prepared, but the test has not been run yet.
+- **Native dependency review:** The exact native binaries, their origins, license obligations, and deployment choices still need a release-specific review. This includes validating the Microsoft Visual C++ Redistributable prerequisite and the Universal CRT/API-set files on clean Windows 10 and 11 systems.
+- **Installer validation:** The complete Inno Setup installer flow still needs to be built and tested as a release candidate, including the runtime prerequisite path when the required Microsoft runtime is not already installed.
+- **Release materials:** The matching Qt/PySide6 source archives and all third-party notices must be checked against the exact candidate build.
+
+These checks are documented in the [LGPL replacement test procedure](packaging/LGPL-REPLACEMENT-TEST.md), the [LGPL test report](packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md), and the [native dependency review report](packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md). The reports remain marked **NOT RUN** until the required testing and review have actually been completed.
 
 Once all release requirements are complete, the installer will be published on the [GitHub Releases](https://github.com/POKUNZ/yasb-launchpad-scanner/releases) page.
 
-**In short:** The source code is already public and can be run from source. The standalone Windows installer has not been released yet.
+**In short:** The application source is available now. The standalone installer is being held back until its packaging, licensing, and clean-Windows validation are complete.
 
 ## How it works
 
@@ -209,8 +218,8 @@ After applying changes, open or refresh your YASB Launchpad as needed to see the
 - [ ] Complete the release-specific review of bundled Qt modules, plugins, and native dependencies.
 - [x] Generate a native-binary inventory with file versions and SHA-256 hashes for the Windows build.
 - [x] Document the detected OpenSSL and Mesa llvmpipe components and include their license notices in the frozen application.
-- [ ] Verify the provenance and redistribution eligibility of the bundled Microsoft Visual C++ runtime DLLs as recorded in the [native dependency review report](packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md).
-- [ ] Verify the source and deployment strategy for the bundled Universal CRT and API-set forwarder DLLs in the [native dependency review report](packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md).
+- [ ] Verify that no app-local Microsoft Visual C++ runtime DLLs are bundled, and test the official Microsoft Visual C++ Redistributable prerequisite on a clean Windows machine.
+- [ ] Review any bundled Universal CRT/API-set forwarders, confirm their source paths, and validate the Windows 10/11 deployment strategy on clean systems in the [native dependency review report](packaging/release-evidence/NATIVE-DEPENDENCY-REVIEW-REPORT.md).
 - [x] Automate retrieval and SHA-256 verification of the exact Qt 6.12.1 and Qt for Python (PySide6/Shiboken6) 6.12.1 source archives for tagged releases.
 - [ ] Review the corresponding-source package and all third-party notices for the exact release build.
 - [ ] Verify on a clean Windows machine that users can replace the bundled Qt libraries with compatible modified builds, following the [LGPL replacement test procedure](packaging/LGPL-REPLACEMENT-TEST.md) and recording the result in the [test report](packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md).
