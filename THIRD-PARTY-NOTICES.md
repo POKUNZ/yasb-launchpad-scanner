@@ -1,52 +1,59 @@
 # Third-Party Notices
 
-This file records the third-party software used to develop and build YASB Launchpad Scanner. It supplements, and does not replace, the license texts and notices shipped by each upstream project.
+YASB Launchpad Scanner includes and/or is built with third-party software. This notice supplements the individual license texts and does not replace them.
 
-The MIT License in the repository root applies only to original project code and documentation. It does not relicense third-party software.
+The root `LICENSE` (MIT) applies only to original project code and documentation. It does not relicense any third-party component.
 
-## Runtime dependencies
+## Runtime components in the Windows GUI build
 
-| Component | How it is used | Upstream licensing | Distribution notes |
-|---|---|---|---|
-| PySide6 | Desktop GUI bindings for Qt 6 | LGPLv3, GPLv3, or Qt commercial licensing options (see upstream terms) | The PySide6 wheel brings related packages such as PySide6-Essentials, PySide6-Addons, and Shiboken6. A frozen build may also contain Qt libraries, plugins, and other components. Audit the actual output of each release build. |
-| Qt 6 libraries and plugins | GUI framework loaded by the PySide6 application | Depends on the specific Qt module/component; LGPL/GPL/commercial and third-party notices may apply | If distributing under the LGPL option, satisfy the applicable LGPL obligations, provide required license texts/notices, and preserve users' rights to replace or relink the LGPL components as required. Verify the PyInstaller layout rather than assuming it is compliant. |
-| Shiboken6 | Runtime support used by the Qt for Python bindings | Distributed as part of the Qt for Python licensing model; see upstream license materials | Include the applicable notices for the version and files actually shipped. |
+| Component | Version in the audited build | Purpose | License route |
+|---|---:|---|---|
+| Qt for Python — PySide6 Essentials | 6.12.1 | Python bindings for QtCore, QtGui, and QtWidgets | The project intends to use the LGPLv3 option available for the community distribution. |
+| Shiboken6 | 6.12.1 | Runtime support for PySide6 | LGPLv3 option, subject to the exact upstream component terms. |
+| Qt 6 libraries and required plugins | 6.12.1 | GUI framework and Windows platform integration | Component-specific Qt licensing applies. The actual modules, plugins, and bundled native dependencies must be inventoried for every release. |
+
+The GUI uses the Essentials distribution rather than the full PySide6 meta-package. The build is configured to collect imported Qt modules rather than every PySide6 submodule. This is intended to avoid bundling unrelated Addons, WebEngine, PDF, Designer, and QML components. The Windows audit workflow checks the actual frozen output; its report, not this declaration, is the evidence of what a particular build contains.
+
+## Qt / PySide6 license information
+
+The Qt for Python community distribution is available under LGPLv3, GPLv2, GPLv3, or a Qt commercial license. This project intends to rely on the LGPLv3 option for the Qt/PySide components it redistributes. This is not a claim that every Qt component is LGPL-licensed: some Qt modules and third-party components have different terms.
+
+- [Qt for Python licensing](https://doc.qt.io/qtforpython-6/licenses.html)
+- [Qt licensing for Qt 6.12](https://doc.qt.io/qt-6.12/licensing.html)
+- [Qt open-source licensing obligations](https://www.qt.io/development/open-source-lgpl-obligations)
+- [Qt for Python package on PyPI](https://pypi.org/project/PySide6-Essentials/)
+
+The full LGPLv3 and GPLv3 license texts are included in the `licenses/` directory. The LGPLv3 text governs the intended LGPL route; the GPLv3 text is included as an additional reference for the upstream licensing alternatives. Inclusion of a license text alone does not satisfy every redistribution obligation.
+
+### User rights and replaceable Qt libraries
+
+The frozen Windows application places Qt runtime libraries in the application's `_internal\\PySide6\\` directory. The application is intended to use dynamically loaded Qt libraries that users can replace with interface-compatible modified versions. Users should close the application before replacing any Qt DLL and retain the original files for recovery.
+
+Before publishing a binary release, the maintainer must verify this replacement workflow on a clean Windows machine and provide the exact Qt source code (including applicable modifications) or a valid written source offer under the applicable LGPL terms. A link to Qt's upstream source repository by itself is not treated here as proof that this obligation has been met. **Do not publish a bundled installer until the release's corresponding-source delivery method and replacement test are complete.**
 
 ## Build and development tools
 
-| Component | How it is used | Upstream licensing | Distribution notes |
+| Component | Use | License / terms | Distribution status |
 |---|---|---|---|
-| PyInstaller | Freezes the Python application for Windows distribution | GPLv2 with a special exception for generated executables; some files are Apache-2.0 | PyInstaller's documented exception permits distributing generated executables under the application's chosen license, subject to dependency licenses. PyInstaller itself is a build-time tool and is not intentionally shipped as a separate component. |
-| pytest | Runs the automated test suite | MIT | Development-only dependency; not included in the application installer. |
-| Inno Setup 6 | Produces the Windows setup executable | Inno Setup License | External build prerequisite, not a Python dependency and not bundled as a separate application component. Review the current upstream terms, especially if the project or its distribution becomes commercial. |
+| PyInstaller | Freezes the Python application | GPLv2 with a special exception for generated executables; some files use other licenses | Build-time tool; not intentionally redistributed as a standalone component. Its exception does not override licenses of bundled dependencies. |
+| pyinstaller-hooks-contrib | PyInstaller hooks | Apache-2.0 and GPLv2 components | Build-time tool; not intentionally redistributed as a standalone component. |
+| pytest | Automated tests | MIT | Development-only; not part of the runtime installer. |
+| Inno Setup 6 | Creates the Windows setup executable | Inno Setup License and current commercial-use request | Build-time tool; the compiler is not bundled in the application. The project currently targets free, non-commercial community distribution. Re-check the current terms if commercial use or donations/revenue cross the publisher's stated threshold. |
 
-## Project dependency declarations
+The Inno Setup publisher currently describes a commercial user as a for-profit organization or individual/freelancer using it for for-profit work with annual revenue above USD 5,000, and notes that monetary donations for open-source/freeware count toward that threshold. It also states that each CI machine invoking the compiler counts as a user in a commercial context. See the current [commercial licensing FAQ](https://jrsoftware.org/ishelp/index.php?topic=commerciallicenses).
 
-- `requirements-gui.txt`: PySide6.
-- `requirements-build.txt`: GUI requirements plus PyInstaller.
-- `requirements-dev.txt`: pytest.
-- `packaging/build-windows.ps1`: installs build requirements and invokes Inno Setup 6.
-- `YASBLaunchpadScanner.spec`: collects PySide6 modules and their required binaries/data into the frozen application.
+## Release-by-release checks
 
-## Important release checks
+For every Windows binary release:
 
-This is an initial source-declaration audit, not a certification of a particular installer. The requirements currently use version ranges rather than a fully locked dependency set, so the exact transitive package versions and license files can change between builds.
+1. Use the exact dependency versions recorded by the Windows audit workflow.
+2. Review `python-package-licenses.json`, `runtime-package-licenses.json`, `bundled-files.csv`, `bundled-license-files.csv`, and `qt-bundled-files.csv`.
+3. Confirm no unused Qt modules, plugins, or optional wheels have entered the bundle.
+4. Identify the licenses and notices for every Qt module, plugin, and third-party native library actually shipped. Include the applicable notices and license texts in the installed application.
+5. Verify that users can replace the bundled LGPL Qt libraries with interface-compatible builds and run the application with those replacements.
+6. Attach or otherwise provide the exact corresponding Qt source package (and any modifications) for the release, or establish a legally sufficient written offer and fulfillment process before distribution.
+7. Re-check the Inno Setup terms applicable to the exact compiler version and the project's actual use.
 
-Before publishing a Windows installer:
+The automated audit is an inventory and release gate, not a legal opinion or certification. Package metadata can be incomplete. If any component's license or the LGPL replacement/source obligations are unclear, do not distribute the installer until reviewed by someone qualified to assess open-source licensing.
 
-1. Build the installer from a clean Windows environment and record the exact resolved Python packages and versions (including transitive dependencies).
-2. Inspect the PyInstaller `dist/YASBLaunchpadScanner` output and enumerate every bundled DLL, Qt plugin, Python package, and license/notice file.
-3. Confirm the licensing route used for PySide6/Qt. If relying on LGPLv3, review the LGPLv3 requirements for the actual frozen layout, including delivery of the license text and notices and the user's ability to modify/replace the LGPL-covered components as required. Do not assume that merely including a notice is sufficient.
-4. Include the applicable upstream Qt/PySide6/Shiboken and other third-party license texts/notices for the components actually shipped. The repository now bundles the LGPLv3 and GPLv3 license texts as a baseline; this does not replace the need to identify and include component-specific notices for the actual Qt modules/plugins shipped. Qt's third-party license list says only components used by the application need to be acknowledged.
-5. Re-check the Inno Setup license applicable to the exact compiler version used for the release.
-6. Update this file when dependencies, versions, bundled modules, or packaging behavior change.
-
-## Upstream references
-
-- [Qt for Python licensing](https://doc.qt.io/qtforpython-6/licenses.html)
-- [Qt for Python project licensing](https://doc.qt.io/qtforpython-6/)
-- [Qt LGPL/GPL obligations](https://www.qt.io/development/open-source-lgpl-obligations)
-- [PyInstaller license and generated-executable exception](https://www.pyinstaller.org/en/stable/license.html)
-- [Inno Setup license and usage information](https://jrsoftware.org/inno-setup)
-
-This document is informational and is not legal advice. If the project is distributed commercially or the LGPL compliance of the frozen application is uncertain, obtain qualified legal review before release.
+This document is informational and is not legal advice.
