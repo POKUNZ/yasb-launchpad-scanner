@@ -100,7 +100,8 @@ begin
   end;
 
   RedistPath := ExpandConstant('{tmp}\vc_redist.x64.exe');
-  if not Exec(
+  if not ShellExec(
+    'runas',
     RedistPath,
     '/install /quiet /norestart',
     '',
@@ -109,7 +110,7 @@ begin
     ResultCode
   ) then
   begin
-    Result := 'Setup could not start the Microsoft Visual C++ Redistributable installer.';
+    Result := Format('Setup could not start the Microsoft Visual C++ Redistributable installer: %s', [SysErrorMessage(ResultCode)]);
     Exit;
   end;
 
@@ -126,5 +127,9 @@ begin
   end;
 
   if ResultCode = 3010 then
+  begin
     NeedsRestart := True;
+    Result := 'The Microsoft Visual C++ Runtime was installed, but Windows requires a restart. Restart Windows, then run this setup again.';
+    Exit;
+  end;
 end;
