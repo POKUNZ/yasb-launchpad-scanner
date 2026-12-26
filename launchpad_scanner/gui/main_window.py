@@ -8,8 +8,10 @@ import shutil
 
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
+from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QFrame,
     QHBoxLayout,
     QHeaderView,
@@ -33,6 +35,7 @@ from ..scanners.start_menu import default_start_menu_folders
 from ..scanners.steam import steam_root
 from ..service import discover_apps
 from .workers import TaskWorker
+from .theme import stylesheet_for
 
 
 class MainWindow(QMainWindow):
@@ -42,6 +45,8 @@ class MainWindow(QMainWindow):
         self.resize(1240, 820)
         self.setMinimumSize(980, 680)
         self.config_dir = default_config_dir()
+        self.preferences = QSettings("Community Tools", "YASB Launchpad Scanner")
+        self.theme_mode = self.preferences.value("appearance/theme", "Dark", type=str)
         self.discovered = []
         self.worker = None
 
@@ -96,6 +101,10 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(root)
         self.navigate(0)
         self.refresh_backups()
+        self.apply_theme()
+        hints = self._style_hints()
+        if hints is not None and hasattr(hints, 'colorSchemeChanged'):
+            hints.colorSchemeChanged.connect(self._on_system_theme_changed)
 
     def _card(self, title: str, description: str | None = None):
         frame = QFrame()
@@ -248,6 +257,22 @@ class MainWindow(QMainWindow):
             "Settings",
             "The scanner uses your YASB configuration directory. You can open it here.",
         )
+        appearance, appearance_layout = self._card(
+            "Appearance",
+            "Choose how the app looks. Dark uses Catppuccin Mocha by default.",
+        )
+        theme_row = QHBoxLayout()
+        theme_row.addWidget(QLabel("Theme"))
+        self.theme_combo = QComboBox()
+        self.theme_combo.addItems(["Dark", "Light", "System"])
+        self.theme_combo.setCurrentText(self.theme_mode if self.theme_mode in ("Dark", "Light", "System") else "Dark")
+        self.theme_combo.setMaximumWidth(180)
+        self.theme_combo.currentTextChanged.connect(self.set_theme_mode)
+        theme_row.addWidget(self.theme_combo)
+        theme_row.addStretch(1)
+        appearance_layout.addLayout(theme_row)
+        layout.addWidget(appearance)
+
         card, card_layout = self._card("YASB configuration")
         self.config_path_label = QLabel(str(self.config_dir))
         self.config_path_label.setWordWrap(True)
@@ -262,8 +287,34 @@ class MainWindow(QMainWindow):
         page.setObjectName("content")
         return page
 
-    def navigate(self, index: int):
-        self.stack.setCurrentIndex(index)
+    def _style_hints(self):
+        from PySide6.QtWidgets import QApplication
+        app = QApplication.instance()
+        return app.styleHints() if app is not None else None
+
+    def _system_is_dark(self) -> bool:
+        hints = self._style_hints()
+        if hints is None:
+            return True
+        from PySide6.QtCore import Qt
+        return hints.colorScheme() != Qt.ColorScheme.Light
+
+    def apply_theme(self):
+        from PySide6.QtWidgets import QApplication
+        app = QApplication.instance()
+        if app is not None:
+            app.setStyleSheet(stylesheet_for(self.theme_mode, self._system_is_dark()))
+
+    def set_theme_mode(self, mode: str):
+        self.theme_mode = mode
+        self.preferences.setValue("appearance/theme", mode)
+        self.apply_theme()
+
+    def _on_system_theme_changed(self, *_):
+        if self.theme_mode == "System":
+            self.apply_theme()
+
+    def navigate(self, index: int):        self.stack.setCurrentIndex(index)
         for position, button in enumerate(self.nav_buttons):
             button.setChecked(position == index)
 
