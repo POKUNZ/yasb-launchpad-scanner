@@ -280,6 +280,48 @@ NEUTRAL_LIGHT_STYLE = _with_control_polish(NEUTRAL_LIGHT_STYLE, light=True)
 NEUTRAL_DARK_STYLE = _with_control_polish(NEUTRAL_DARK_STYLE, light=False)
 APP_STYLE = _with_control_polish(APP_STYLE, light=False)
 
+_THEME_SELECTOR_STYLES = {
+    "light": """
+QPushButton#themeOption {
+    background: #ffffff; color: #404550;
+    border: 1px solid #c8ccd3; border-radius: 8px;
+    padding: 8px 14px; font-weight: 600;
+}
+QPushButton#themeOption:hover { background: #eef2f8; }
+QPushButton#themeOption:checked {
+    background: #dce8f8; color: #1e66f5;
+    border: 1px solid #8aaee8;
+}
+""",
+    "dark": """
+QPushButton#themeOption {
+    background: #292b2f; color: #d1d5db;
+    border: 1px solid #4b4e54; border-radius: 8px;
+    padding: 8px 14px; font-weight: 600;
+}
+QPushButton#themeOption:hover { background: #35383e; }
+QPushButton#themeOption:checked {
+    background: #454b55; color: #ffffff;
+    border: 1px solid #7db2ff;
+}
+""",
+    "catppuccin": """
+QPushButton#themeOption {
+    background: #242436; color: #a6adc8;
+    border: 1px solid #45475a; border-radius: 8px;
+    padding: 8px 14px; font-weight: 600;
+}
+QPushButton#themeOption:hover { background: #29364e; }
+QPushButton#themeOption:checked {
+    background: #313f59; color: #b4d0ff;
+    border: 1px solid #89b4fa;
+}
+""",
+}
+NEUTRAL_LIGHT_STYLE += _THEME_SELECTOR_STYLES["light"]
+NEUTRAL_DARK_STYLE += _THEME_SELECTOR_STYLES["dark"]
+APP_STYLE += _THEME_SELECTOR_STYLES["catppuccin"]
+
 
 def stylesheet_for(mode: str) -> str:
     """Return Light, neutral Dark, or Catppuccin Mocha styling."""
