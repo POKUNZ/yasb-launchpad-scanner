@@ -4,6 +4,7 @@
 
 - `sync.py` remains the CLI entry point and delegates to shared modules.
 - `launchpad_scanner/core.py` contains config path resolution, safe config loading, title normalization, duplicate-aware planning, and backup-first atomic writing.
+- `launchpad_scanner/categorizer.py` applies deterministic, offline application-category rules to Start Menu discoveries, with a configurable fallback group.
 - `launchpad_scanner/scanners/steam.py` discovers installed Steam games and library folders.
 - `launchpad_scanner/scanners/epic.py` discovers Epic games from launcher manifests.
 - `launchpad_scanner/scanners/start_menu.py` discovers Start Menu shortcuts and applies the existing filters.
@@ -13,6 +14,10 @@
 - `icons.ps1` extracts Windows icons from executable and shortcut files.
 - `tests/` contains core, scanner, CLI, syntax, and GUI smoke tests.
 - `.github/workflows/tests.yml` runs the test suite on Windows and Linux with Python 3.10–3.12, plus a dedicated Windows PySide6 window-construction smoke test.
+
+## Automatic categorization
+
+Start Menu discoveries are assigned to Browsers, Development, Communication, Media, Productivity, Utilities, or the configurable Other fallback using deterministic product-name and narrow Start Menu folder rules. Steam and Epic discoveries retain their source group defaults. GUI custom group overrides are applied after discovery and therefore take precedence over automatic categories.
 
 ## Milestone 1 progress
 
