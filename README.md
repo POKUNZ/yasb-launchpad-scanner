@@ -246,7 +246,7 @@ To create an installer candidate for testing, install Inno Setup 6 and run:
 powershell -ExecutionPolicy Bypass -File packaging/build-windows.ps1
 ~~~
 
-This builds the frozen application, audits the exact bundled files, prepares the matching Qt source archives, and creates a test-candidate installer in the `release` folder. A candidate is for verification only and must not be distributed publicly.
+This builds the frozen application, audits the exact bundled files, prepares the matching Qt source archives, and creates a test-candidate installer in the `release` folder. A candidate is for verification only and must not be distributed publicly. The installer does not bundle app-local VC++ runtime DLLs; if a compatible Microsoft Visual C++ x64 runtime is missing, setup downloads the official package directly from Microsoft, so internet access is needed only in that case.
 
 The same candidate can be built from GitHub Actions using **Actions → Build Windows installer → Run workflow**. A manual run uploads the installer and audit/source artifacts for testing; it does not publish a GitHub Release.
 
