@@ -120,16 +120,16 @@ begin
     Exit;
   end;
 
-  if not IsVCRedistInstalled then
-  begin
-    Result := 'The Microsoft Visual C++ x64 Runtime could not be verified after installation. Setup cannot continue.';
-    Exit;
-  end;
-
   if ResultCode = 3010 then
   begin
     NeedsRestart := True;
     Result := 'The Microsoft Visual C++ Runtime was installed, but Windows requires a restart. Restart Windows, then run this setup again.';
+    Exit;
+  end;
+
+  if not IsVCRedistInstalled then
+  begin
+    Result := 'The Microsoft Visual C++ x64 Runtime could not be verified after installation. Setup cannot continue.';
     Exit;
   end;
 end;
