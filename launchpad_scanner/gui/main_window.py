@@ -53,6 +53,7 @@ class MainWindow(QMainWindow):
             self.preferences.setValue("groups/apps", "Other")
         self.theme_mode = self.preferences.value("appearance/theme", "Catppuccin", type=str)
         self.discovered = []
+        self.automatic_groups: dict[str, str] = {}
         self.worker = None
 
         root = QWidget()
@@ -216,6 +217,22 @@ class MainWindow(QMainWindow):
         custom_group_row.addWidget(self.assign_group_button)
         custom_group_row.addStretch(1)
         controls_layout.addLayout(custom_group_row)
+
+        recovery_row = QHBoxLayout()
+        self.reset_selected_groups_button = QPushButton("Reset selected")
+        self.reset_selected_groups_button.setToolTip("Remove custom groups from checked, ready applications.")
+        self.reset_selected_groups_button.clicked.connect(self.reset_selected_groups)
+        self.reset_all_groups_button = QPushButton("Reset all custom groups")
+        self.reset_all_groups_button.setToolTip("Remove every saved per-app custom group.")
+        self.reset_all_groups_button.clicked.connect(self.reset_all_custom_groups)
+        self.reset_group_defaults_button = QPushButton("Reset group defaults")
+        self.reset_group_defaults_button.setToolTip("Restore Games, Games, and Other as the source group defaults.")
+        self.reset_group_defaults_button.clicked.connect(self.reset_group_defaults)
+        recovery_row.addWidget(self.reset_selected_groups_button)
+        recovery_row.addWidget(self.reset_all_groups_button)
+        recovery_row.addWidget(self.reset_group_defaults_button)
+        recovery_row.addStretch(1)
+        controls_layout.addLayout(recovery_row)
 
         action_row = QHBoxLayout()
         self.scan_button = QPushButton("Scan libraries")
@@ -392,6 +409,7 @@ class MainWindow(QMainWindow):
         self._run_task(task, self._scan_complete)
 
     def _scan_complete(self, discovered):
+        self.automatic_groups = {app.path: app.group for app in discovered}
         overrides = self._load_app_group_overrides()
         self.discovered = [replace(app, group=overrides.get(app.path, app.group)) for app in discovered]
         discovered = self.discovered
@@ -450,12 +468,99 @@ class MainWindow(QMainWindow):
         item = self.results.item(row, 3)
         group = item.text().strip() if item else ""
         if not group:
-            group = "Apps"
+            group = "Other"
             self.results.blockSignals(True)
             item.setText(group)
             self.results.blockSignals(False)
         self.discovered[row] = replace(self.discovered[row], group=group)
         self._save_app_group_override(self.discovered[row])
+
+    def _save_app_group_overrides(self, overrides: dict[str, str]):
+        self.preferences.setValue("groups/app_overrides", json.dumps(overrides, ensure_ascii=False))
+        self.preferences.sync()
+
+    def _confirm_group_reset(self, title: str, message: str) -> bool:
+        answer = QMessageBox.question(
+            self,
+            title,
+            message,
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
+        )
+        return answer == QMessageBox.Yes
+
+    def reset_selected_groups(self):
+        selected_rows = []
+        for row, app in enumerate(self.discovered):
+            check = self.results.item(row, 0)
+            status = self.results.item(row, 4)
+            if check and check.checkState() == Qt.Checked and status and status.text() == "Ready":
+                selected_rows.append(row)
+        if not selected_rows:
+            QMessageBox.information(
+                self, "Nothing selected", "Select one or more ready applications to reset their groups."
+            )
+            return
+        if not self._confirm_group_reset(
+            "Reset selected groups?",
+            f"Remove custom grouping from {len(selected_rows)} selected application(s) and restore their automatic groups?\n\n"
+            "This only changes Scanner preferences. Your YASB Launchpad configuration will not be modified.",
+        ):
+            return
+
+        overrides = self._load_app_group_overrides()
+        self.results.blockSignals(True)
+        for row in selected_rows:
+            app = self.discovered[row]
+            overrides.pop(app.path, None)
+            group = self.automatic_groups.get(app.path, "Other")
+            self.discovered[row] = replace(app, group=group)
+            group_item = self.results.item(row, 3)
+            if group_item:
+                group_item.setText(group)
+        self.results.blockSignals(False)
+        self._save_app_group_overrides(overrides)
+        self.scan_status.setText(f"Restored automatic groups for {len(selected_rows)} selected app(s).")
+
+    def reset_all_custom_groups(self):
+        overrides = self._load_app_group_overrides()
+        if not overrides:
+            QMessageBox.information(self, "No custom groups", "There are no saved per-app custom groups to reset.")
+            return
+        if not self._confirm_group_reset(
+            "Reset all custom groups?",
+            f"Remove all {len(overrides)} saved per-app custom group override(s) and restore automatic groups?\n\n"
+            "This only changes Scanner preferences. Your YASB Launchpad configuration will not be modified.",
+        ):
+            return
+
+        self.results.blockSignals(True)
+        for row, app in enumerate(self.discovered):
+            group = self.automatic_groups.get(app.path, app.group)
+            self.discovered[row] = replace(app, group=group)
+            group_item = self.results.item(row, 3)
+            if group_item:
+                group_item.setText(group)
+        self.results.blockSignals(False)
+        self._save_app_group_overrides({})
+        self.scan_status.setText("All custom groups were cleared. Automatic categorization has been restored.")
+
+    def reset_group_defaults(self):
+        if not self._confirm_group_reset(
+            "Reset group defaults?",
+            "Restore the default source groups?\n\n"
+            "Steam: Games\nEpic Games: Games\nUnknown apps: Other\n\n"
+            "Saved per-app custom groups will not be changed.",
+        ):
+            return
+        self.steam_group_edit.setText("Games")
+        self.epic_group_edit.setText("Games")
+        self.apps_group_edit.setText("Other")
+        self.preferences.setValue("groups/steam", "Games")
+        self.preferences.setValue("groups/epic", "Games")
+        self.preferences.setValue("groups/apps", "Other")
+        self.preferences.sync()
+        self.scan_status.setText("Source group defaults restored. Scan again to refresh the preview.")
 
     def assign_group_to_selected(self):
         group = self.custom_group_edit.text().strip()
@@ -527,6 +632,7 @@ class MainWindow(QMainWindow):
         )
         self.scan_status.setText(f"Saved Launchpad configuration: {result.config_path}")
         self.discovered = []
+        self.automatic_groups = {}
         self.results.setRowCount(0)
         self.apply_button.setEnabled(False)
         self.refresh_backups()
