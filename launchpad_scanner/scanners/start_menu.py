@@ -7,7 +7,7 @@ import re
 
 JUNK = re.compile(
     r"uninstall|read ?me|\bhelp\b|\bmanuals?\b|documentation|license|release notes|website"
-    r"|microsoft edge|administrative tools|odbc data sources|\bmsys2\b|module docs?"
+    r"|administrative tools|odbc data sources|\bmsys2\b|module docs?"
     r"|python .*manuals?|install additional tools|command prompt|developer powershell"
     r"|x64 native tools|x86 native tools|debuggable package manager"
     r"|windows software development kit|windows powershell|powershell ise"
