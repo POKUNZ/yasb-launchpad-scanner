@@ -96,6 +96,8 @@ jobs:
             THIRD-PARTY-NOTICES.md
             licenses/LGPL-3.0-only.txt
             licenses/GPL-3.0-only.txt
+            packaging/LGPL-REPLACEMENT-TEST.md
+            packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md
 ) {
             throw "Release blocked: the LGPL replacement test report is not marked Status: PASS."
           }
