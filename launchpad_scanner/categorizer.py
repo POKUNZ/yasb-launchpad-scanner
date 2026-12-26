@@ -34,7 +34,7 @@ def categorize_app(
     deterministic title/folder rules in control.
     """
     title_text = str(title or "").casefold().replace("_", " ")
-    path_text = str(path or "").replace("\\\\", "/").casefold().replace("_", " ")
+    path_text = str(path or "").replace(chr(92), "/").casefold().replace("_", " ")
     metadata = metadata or {}
     signals = [title_text]
     for key in ("display_name", "install_location", "display_icon", "publisher"):
