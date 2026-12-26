@@ -65,6 +65,8 @@ $NativeFiles = @(Get-ChildItem -LiteralPath $DistDir -Recurse -File | Where-Obje
 } | ForEach-Object {
     $VersionInfo = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($_.FullName)
     $Hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    $Signature = Get-AuthenticodeSignature -LiteralPath $_.FullName
+    $SignerSubject = if ($Signature.SignerCertificate) { $Signature.SignerCertificate.Subject } else { $null }
     [PSCustomObject]@{
         RelativePath = $_.FullName.Substring($DistDir.Length + 1)
         Length = $_.Length
@@ -72,6 +74,10 @@ $NativeFiles = @(Get-ChildItem -LiteralPath $DistDir -Recurse -File | Where-Obje
         ProductName = $VersionInfo.ProductName
         ProductVersion = $VersionInfo.ProductVersion
         FileVersion = $VersionInfo.FileVersion
+        OriginalFilename = $VersionInfo.OriginalFilename
+        FileDescription = $VersionInfo.FileDescription
+        SignatureStatus = $Signature.Status.ToString()
+        SignerSubject = $SignerSubject
         SHA256 = $Hash
     }
 })
@@ -128,7 +134,7 @@ Generated from the exact Windows build environment for this workflow run.
 - bundled-license-files.csv: likely license/notice files found in that output.
 - qt-bundled-files.csv: Qt/PySide/Shiboken-related files found in that output.
 - qt-native-binaries.csv: native Qt/PySide DLL, PYD, and EXE files found in that output.
-- native-binaries.csv: version metadata and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
+- native-binaries.csv: version metadata, Authenticode signature status/signer, and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
 
 The workflow checks that required notice files are present and selected unused Qt modules are absent. This is an inventory/release gate, not a legal compliance determination. Package metadata can be incomplete, and all native bundled components still require human review.
 "@ | Set-Content -Encoding utf8 (Join-Path $ReportDir "README.md")
