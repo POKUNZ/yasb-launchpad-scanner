@@ -11,9 +11,9 @@ The root `LICENSE` (MIT) applies only to original project code and documentation
 | Qt for Python — PySide6 Essentials | 6.12.1 | Python bindings for the Qt modules imported by the GUI | The project intends to use the LGPLv3 option available for the community distribution. |
 | Shiboken6 | 6.12.1 | Runtime support for PySide6 | LGPLv3 option, subject to the exact upstream component terms. |
 | Qt 6 libraries and required plugins | 6.12.1 | GUI framework and Windows platform integration | Component-specific Qt licensing applies. The actual modules, plugins, and bundled native dependencies must be inventoried for every release. |
-| Microsoft Visual C++ runtime DLLs | 14.42.34438.0 and 14.44.35211.0 detected | Native runtime support for compiled components | Redistributable only when the exact files are unmodified, sourced from an authorized Visual Studio REDIST location/package, and distributed under applicable Microsoft terms. The audit metadata does not prove provenance or the publisher's redistribution eligibility. |
+| Microsoft Visual C++ v14 Redistributable | Installer prerequisite; minimum version 14.44.35211.0 | Native runtime support for compiled components | The installer checks for a sufficiently recent x64 runtime and downloads the official Microsoft package directly from `https://aka.ms/vc14/vc_redist.x64.exe` if needed. The project does not intentionally bundle or host app-local VC runtime DLLs or the Microsoft installer package. |
 | OpenSSL | `libcrypto-3.dll` 3.0.16; `libcrypto-3-x64.dll` and `libssl-3-x64.dll` 3.5.9 | Cryptographic libraries used by bundled runtime components | Apache License 2.0. The license text is included as `licenses/Apache-2.0.txt`. |
-| Universal CRT and API-set forwarders | 43 Microsoft Windows OS DLLs detected, including `ucrtbase.dll`; ProductVersion 10.0.26100.1742 | C runtime support for native binaries | Local deployment is supported but not recommended. Microsoft says local UCRT deployment should use the Windows SDK `Redist/ucrt/DLLs` files; the audit metadata does not prove that these copies came from that source. Windows 10/11 use the OS-managed UCRT regardless of app-local copies. Verify origin and target-OS behavior before release. |
+| Universal CRT and API-set forwarders | Windows 10/11 OS-managed; no app-local copies intended | C runtime support for native binaries | The build removes unrelated Java/JDK directories from PyInstaller's DLL search path. The audit separately records any app-local API-set/UCRT files in `windows-os-runtime-files.csv`; investigate any such files before release. |
 | Mesa llvmpipe (`opengl32sw.dll`) | Present; version metadata unavailable | Qt software OpenGL fallback | Qt's attribution identifies Mesa llvmpipe and lists MIT and Boost Software License 1.0 terms. Notices are included in `licenses/MESA-LLVMPipe-NOTICE.md` and `licenses/BSL-1.0.txt`. |
 
 The GUI uses the Essentials distribution rather than the full PySide6 meta-package. The build is configured to collect imported Qt modules rather than every PySide6 submodule. This is intended to avoid bundling unrelated Addons, WebEngine, PDF, Designer, and QML components. The Windows audit workflow checks the actual frozen output; its report, not this declaration, is the evidence of what a particular build contains.
@@ -33,16 +33,21 @@ The audited bundle contains `_internal/PySide6/opengl32sw.dll`. Qt 6.12 document
 - [Qt 6.12 Windows graphics acceleration](https://doc.qt.io/qt-6.12/windows-graphics.html)
 - [Qt llvmpipe attribution](https://doc.qt.io/qt-6/qt-attribution-llvmpipe.html)
 
-## Microsoft Visual C++ runtime redistribution
+## Microsoft Visual C++ runtime prerequisite
 
-The audit found Microsoft Visual C++ runtime files at versions 14.42.34438.0 and 14.44.35211.0. Microsoft permits redistribution of specified runtime files subject to the applicable Visual Studio license terms; individual binaries must be unmodified and come from an authorized redistributable location/package. The file-version metadata alone does not establish that the CI build copied them from a permitted REDIST source or that the publisher has the required license eligibility. Confirm their provenance and eligibility before shipping an installer. If that cannot be established, change packaging to rely on the official Microsoft Visual C++ Redistributable prerequisite rather than silently shipping unverified runtime DLL copies.
+The earlier Windows audit found duplicate app-local VC runtime files in the Python and PySide6/Shiboken6 locations. Their source map showed different origins and versions, so the project now avoids redistributing those DLL copies. The PyInstaller spec excludes the app-local VC runtime DLLs, and the installer checks for Microsoft Visual C++ v14 x64 runtime version 14.44.35211.0 or newer.
 
-- [Visual Studio 2022 redistribution](https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution)
+If the required runtime is missing, the installer downloads the official x64 Redistributable directly from Microsoft and invokes it with elevation. This avoids hosting or bundling Microsoft's redistributable package in the project release. Internet access is needed only when the required runtime is not already installed. Microsoft states that redistribution of the runtime is permitted only for licensed Visual Studio users; the project therefore does not package the runtime DLLs or redistributable installer.
+
+- [Latest supported Visual C++ Redistributable downloads](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)
 - [Microsoft guidance on redistributing Visual C++ files](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files)
+- [Official Microsoft x64 Redistributable](https://aka.ms/vc14/vc_redist.x64.exe)
 
 ## Universal CRT and API-set forwarders
 
-The native-binary audit detected 43 Microsoft Windows OS DLLs at ProductVersion 10.0.26100.1742, including `ucrtbase.dll` and API-set forwarder DLLs. Microsoft documents app-local UCRT deployment as supported but not recommended; if used, the files should come from the Windows SDK `Redist/ucrt/DLLs` directory and the required set varies by operating system. On Windows 10 and 11, the OS copy is always used even when an app-local copy exists. The current metadata identifies the files as Windows OS components but does not establish that they were sourced from the SDK redistributable directory. Verify provenance and clean-machine behavior; if this app targets Windows 10/11 only, consider excluding unnecessary app-local copies after a clean-machine test.
+The earlier audit found 41 Windows API-set/UCRT DLLs copied from the Java Temurin JDK directory on the GitHub Actions runner. The source map showed that these were not sourced from Python or Qt. The build now removes Java/JDK directories from PyInstaller's DLL search path. The audit records any remaining app-local API-set forwarders or `ucrtbase.dll` in `windows-os-runtime-files.csv`; any remaining entries require investigation before release.
+
+This application targets Windows 10/11, which provide the OS-managed Universal CRT and API-set forwarders. The project does not intend to bundle local copies. If the audit still finds any, do not mark the native dependency review as PASS until the source and deployment behavior are understood.
 
 - [Microsoft Universal CRT deployment guidance](https://learn.microsoft.com/en-us/cpp/windows/universal-crt-deployment)
 - [Upgrade to the Universal CRT](https://learn.microsoft.com/en-us/cpp/porting/upgrade-your-code-to-the-universal-crt)
@@ -86,8 +91,8 @@ For every Windows binary release:
 3. Confirm no unused Qt modules, plugins, or optional wheels have entered the bundle.
 4. Identify the licenses and notices for every Qt module, plugin, and third-party native library actually shipped. Include the applicable notices and license texts in the installed application.
 5. Verify that users can replace the bundled LGPL Qt libraries with interface-compatible builds and run the application with those replacements.
-6. Confirm Microsoft Visual C++ runtime DLL provenance and redistribution eligibility; version metadata alone is insufficient.
-7. Confirm the Universal CRT and API-set forwarders are either correctly sourced from the Windows SDK redist set or excluded where the supported Windows versions provide them.
+6. Confirm no app-local VC runtime DLLs are present and test that the installer detects or installs the official Microsoft Visual C++ x64 Redistributable version 14.44.35211.0 or newer.
+7. Confirm no app-local UCRT/API-set DLLs remain in the Windows 10/11 bundle; investigate every entry in `windows-os-runtime-files.csv`.
 8. Attach or otherwise provide the exact corresponding Qt source package (and any modifications) for the release, or establish a legally sufficient written offer and fulfillment process before distribution.
 9. Re-check the Inno Setup terms applicable to the exact compiler version and the project's actual use.
 
