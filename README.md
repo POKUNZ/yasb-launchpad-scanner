@@ -1,6 +1,6 @@
 # YASB Launchpad Scanner
 
-A Windows companion utility for **YASB Launchpad**. Discover installed Steam and Epic games, optionally include Start Menu apps, review the results, and add selected entries to your Launchpad configuration.
+A Windows companion utility for **YASB Launchpad** that automatically discovers installed applications, organizes them into Launchpad groups, and safely syncs selected entries to your Launchpad configuration.
 
 > **Unofficial community project.** This project is not affiliated with, endorsed by, sponsored by, or officially maintained by the YASB developers. YASB is a separate project, and all product names and trademarks belong to their respective owners.
 
@@ -25,16 +25,31 @@ A bundled Windows setup installer is being prepared. It will package the desktop
 
 **There is no public installer release yet.** Until the first setup executable is published, use the source-based setup below. Once a release is available, the installer will be attached to the [GitHub Releases](https://github.com/POKUNZ/yasb-launchpad-scanner/releases) page.
 
-## What it does
+## How it works
+
+YASB Launchpad Scanner is designed to handle the repetitive work of building and maintaining a Launchpad library. Instead of manually adding entries one by one in the Launchpad widget, use the scanner to discover installed software, organize the results, review them, and sync the entries you want.
+
+### Automatic discovery
 
 - Finds installed Steam games.
 - Finds installed Epic Games titles.
 - Optionally discovers apps through Windows Start Menu shortcuts.
+- Keeps discovery separate from applying changes, so you can review everything first.
+
+### Automatic grouping and customization
+
+The scanner assigns default groups based on the discovery source: Steam and Epic games go into `Games`, while Start Menu applications go into `Apps`. You can customize the default group for each source, edit the group of an individual discovered app, or bulk-assign a custom group to selected apps. Custom group choices are remembered between scans.
+
+More advanced automatic categorization based on application type (for example, Browsers, Development, Media, Social, or Utilities) is a planned direction, not a feature currently available. The goal is to make grouping useful even when applications come from different sources.
+
+### Safe synchronization
+
 - Shows a preview before changing your Launchpad entries.
 - Detects likely duplicates so existing entries are not added again.
 - Lets you select which discovered apps to add.
 - Creates a backup before replacing an existing `apps.json`.
 - Offers backup listing and restore in the desktop GUI.
+- Preserves existing Launchpad entries rather than replacing your library with scan results.
 
 ## Run from source
 
@@ -136,7 +151,8 @@ After applying changes, open or refresh your YASB Launchpad as needed to see the
 ## Current limitations
 
 - Icon extraction is best effort; some entries may not have an icon.
-- The scanner adds entries; it does not automatically remove games that have been uninstalled.
+- The scanner currently adds selected entries; it does not automatically remove games or apps that have been uninstalled.
+- Automatic categorization by application type across discovery sources is planned; current automatic defaults are based on the source, with per-app and bulk customization available.
 - Start Menu discovery currently relies on shortcuts and does not include every Microsoft Store app.
 - The project currently targets YASB 2.x and does not claim compatibility with YASB 3.x.
 - The project is still evolving. If you encounter an issue, please report it with the relevant error message and steps to reproduce.
