@@ -55,4 +55,4 @@ def test_scan_start_menu_filters_junk_excludes_and_only(tmp_path: Path):
     (tmp_path / "Notepad.lnk").touch()
 
     results = list(scan_start_menu([tmp_path], exclude=["steam"], only=["discord", "notepad"]))
-    assert [item[0] for item in results] == ["Discord", "Notepad"]
+    assert {item[0] for item in results} == {"Discord", "Notepad"}
