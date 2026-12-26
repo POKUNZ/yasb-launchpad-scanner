@@ -1,4 +1,4 @@
-# yasb-game-sync
+# yasb-launchpad-scanner
 
 Adds your installed Steam and Epic games to the YASB Launchpad.
 **Unofficial**, not affiliated with YASB.
