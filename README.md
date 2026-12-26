@@ -38,9 +38,7 @@ YASB Launchpad Scanner is designed to handle the repetitive work of building and
 
 ### Automatic grouping and customization
 
-The scanner assigns default groups based on the discovery source: Steam and Epic games go into `Games`, while Start Menu applications go into `Apps`. You can customize the default group for each source, edit the group of an individual discovered app, or bulk-assign a custom group to selected apps. Custom group choices are remembered between scans.
-
-More advanced automatic categorization based on application type (for example, Browsers, Development, Media, Social, or Utilities) is a planned direction, not a feature currently available. The goal is to make grouping useful even when applications come from different sources.
+Steam and Epic games are assigned to `Games` by default. Start Menu apps are automatically categorized using an offline, rule-based engine: `Browsers`, `Development`, `Communication`, `Media`, `Productivity`, or `Utilities`. Apps that do not match a known rule use the `Other` fallback group. You can edit an individual app group or bulk-assign a custom group to selected apps; those choices are remembered between scans and take priority over automatic categorization. The fallback group for unrecognized Start Menu apps can also be customized.
 
 ### Safe synchronization
 
@@ -152,7 +150,7 @@ After applying changes, open or refresh your YASB Launchpad as needed to see the
 
 - Icon extraction is best effort; some entries may not have an icon.
 - The scanner currently adds selected entries; it does not automatically remove games or apps that have been uninstalled.
-- Automatic categorization by application type across discovery sources is planned; current automatic defaults are based on the source, with per-app and bulk customization available.
+- Automatic categorization uses a maintained set of product-name and Start Menu folder rules; uncommon or newly released apps may be placed in `Other` until a matching rule is added.
 - Start Menu discovery currently relies on shortcuts and does not include every Microsoft Store app.
 - The project currently targets YASB 2.x and does not claim compatibility with YASB 3.x.
 - The project is still evolving. If you encounter an issue, please report it with the relevant error message and steps to reproduce.
