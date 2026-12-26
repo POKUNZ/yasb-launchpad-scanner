@@ -52,6 +52,10 @@ When opening an issue, include:
 
 Remove usernames, personal paths, tokens, and other private information before sharing logs.
 
-## License
+## License and third-party components
 
-No open-source license has been selected for this repository yet. Do not assume that public visibility grants permission to reuse, redistribute, or modify the code. The project owner should add a license before advertising the project as open source or accepting contributions under an explicit open-source license.
+The original code and documentation in this repository are licensed under the [MIT License](LICENSE), copyright (c) 2026 POKUNZ.
+
+Third-party dependencies and bundled components are **not** relicensed under MIT. They remain subject to their own licenses and notices. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the current dependency inventory and the pre-release licensing checks.
+
+If you contribute original code or documentation, you agree that your contributions will be made available under the repository's MIT License, unless a different arrangement is agreed in writing. Do not submit third-party code, assets, or binaries unless their licenses permit the intended use and their required notices are included.
