@@ -8,6 +8,7 @@ from .categorizer import FALLBACK_GROUP, categorize_app
 from .scanners.epic import scan_epic
 from .scanners.start_menu import scan_start_menu
 from .scanners.steam import scan_steam
+from .metadata import match_installed_app_metadata, read_installed_app_metadata
 
 
 def discover_apps(
@@ -43,9 +44,13 @@ def discover_apps(
     if not include_start_menu:
         return games
 
-    shortcuts = [
-        DiscoveredApp(title, path, icon, categorize_app(title, str(path), fallback=apps_group))
-        for title, path, icon in scan_start_menu(start_menu_folders, exclude, only)
-    ]
+    # Registry metadata enriches matching shortcuts but never creates app entries.
+    # Exact normalized-name matching avoids assigning unrelated publisher data.
+    installed_metadata = read_installed_app_metadata()
+    shortcuts = []
+    for title, path, icon in scan_start_menu(start_menu_folders, exclude, only):
+        metadata = match_installed_app_metadata(title, installed_metadata)
+        group = categorize_app(title, str(path), fallback=apps_group, metadata=metadata)
+        shortcuts.append(DiscoveredApp(title, path, icon, group))
     shortcuts.sort(key=lambda app: app.title.casefold())
     return games + shortcuts
