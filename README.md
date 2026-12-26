@@ -2,6 +2,12 @@
 
 A Windows companion utility for **YASB Launchpad** that automatically discovers installed applications, organizes them into Launchpad groups, and safely syncs selected entries to your Launchpad configuration.
 
+## Project Credits
+
+**Originally created and maintained by [POKUNZ](https://github.com/POKUNZ).**
+
+YASB Launchpad Scanner is an independent community project created to make application discovery and Launchpad organization easier for YASB users. The project welcomes community contributions, improvements, and independent forks.
+
 > **Unofficial community project.** This project is not affiliated with, endorsed by, sponsored by, or officially maintained by the YASB developers. YASB is a separate project, and all product names and trademarks belong to their respective owners.
 
 ## Before you start
