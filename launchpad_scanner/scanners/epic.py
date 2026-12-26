@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-DEFAULT_MANIFESTS = Path(r"C:\\ProgramData\\Epic\\EpicGamesLauncher\\Data\\Manifests")
+DEFAULT_MANIFESTS = Path(r"C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests")
 
 
 def scan_epic(manifests: Path | str | None = None):
