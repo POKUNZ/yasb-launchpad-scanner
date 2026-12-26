@@ -22,7 +22,10 @@ from launchpad_scanner.service import discover_apps
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="save changes (default: preview only)")
-    parser.add_argument("--group", default="Games", help="Launchpad group for Steam and Epic games")
+    parser.add_argument("--group", default="Games", help="Legacy default group for Steam and Epic games")
+    parser.add_argument("--steam-group", default=None, help="Launchpad group for Steam games")
+    parser.add_argument("--epic-group", default=None, help="Launchpad group for Epic games")
+    parser.add_argument("--apps-group", default="Apps", help="Launchpad group for Start Menu apps")
     parser.add_argument("--config", type=Path, default=None, help="YASB config directory")
     parser.add_argument("--steam", type=Path, default=steam_root(), help="Steam installation directory")
     parser.add_argument("--epic", type=Path, default=DEFAULT_MANIFESTS, help="Epic manifest directory")
@@ -47,6 +50,9 @@ def discover(args):
         start_menu_folders=args.start_menu,
         include_start_menu=args.apps,
         game_group=args.group,
+        steam_group=args.steam_group,
+        epic_group=args.epic_group,
+        apps_group=args.apps_group,
         only=args.only,
         exclude=args.exclude,
     )
