@@ -112,8 +112,19 @@ $NativeFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encodin
 # Windows 10/11 provide the Universal CRT and API-set forwarders through the
 # operating system. These files should not be copied from unrelated PATH
 # entries (for example, a JDK) into the application bundle.
-$WindowsOsRuntimeFiles = @($NativeFiles | Where-Object {
-    $_.RelativePath -match '(?i)(^|[\\/])api-ms-win-[^\\/]+\.dll$RequiredQtFiles = @(
+$WindowsOsRuntimeFiles = @($NativeFiles | Where-Object { $_.RelativePath -match '(?i)api-ms-win-' -or $_.RelativePath -match '(?i)ucrtbase\.dll' })
+$WindowsOsRuntimeFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "windows-os-runtime-files.csv")
+if ($WindowsOsRuntimeFiles.Count -gt 0) {
+    Write-Warning "Unexpected app-local Windows API-set/UCRT files were found. Review windows-os-runtime-files.csv and their recorded source paths."
+}
+
+$UnmappedNativeFiles = @($NativeFiles | Where-Object { $_.SourcePath -eq "UNMAPPED" })
+if ($UnmappedNativeFiles.Count -gt 0) {
+    Write-Warning "$($UnmappedNativeFiles.Count) native binary source path(s) could not be uniquely mapped. Review native-binaries.csv before release."
+}
+
+$BundledPaths = @($Files | ForEach-Object { $_.RelativePath })
+$RequiredQtFiles = @(
     "_internal\PySide6\Qt6Core.dll",
     "_internal\PySide6\Qt6Gui.dll",
     "_internal\PySide6\Qt6Widgets.dll",
