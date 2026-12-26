@@ -194,8 +194,8 @@ class MainWindow(QMainWindow):
         self.epic_group_edit.setMaximumWidth(150)
         group_row.addWidget(self.epic_group_edit)
         group_row.addSpacing(12)
-        group_row.addWidget(QLabel("Start Menu group"))
-        self.apps_group_edit = QLineEdit(self.preferences.value("groups/apps", "Apps", type=str))
+        group_row.addWidget(QLabel("Unknown app group"))
+        self.apps_group_edit = QLineEdit(self.preferences.value("groups/apps", "Other", type=str))
         self.apps_group_edit.setMaximumWidth(150)
         group_row.addWidget(self.apps_group_edit)
         group_row.addStretch(1)
@@ -369,7 +369,7 @@ class MainWindow(QMainWindow):
         start_folders = default_start_menu_folders() if include_apps else []
         steam_group = self.steam_group_edit.text().strip() or "Games"
         epic_group = self.epic_group_edit.text().strip() or "Games"
-        apps_group = self.apps_group_edit.text().strip() or "Apps"
+        apps_group = self.apps_group_edit.text().strip() or "Other"
         self.preferences.setValue("groups/steam", steam_group)
         self.preferences.setValue("groups/epic", epic_group)
         self.preferences.setValue("groups/apps", apps_group)
