@@ -37,7 +37,7 @@ Before publishing a Windows installer:
 1. Build the installer from a clean Windows environment and record the exact resolved Python packages and versions (including transitive dependencies).
 2. Inspect the PyInstaller `dist/YASBLaunchpadScanner` output and enumerate every bundled DLL, Qt plugin, Python package, and license/notice file.
 3. Confirm the licensing route used for PySide6/Qt. If relying on LGPLv3, review the LGPLv3 requirements for the actual frozen layout, including delivery of the license text and notices and the user's ability to modify/replace the LGPL-covered components as required. Do not assume that merely including a notice is sufficient.
-4. Include the applicable upstream Qt/PySide6/Shiboken and other third-party license texts/notices for the components actually shipped. Qt's third-party license list says only components used by the application need to be acknowledged.
+4. Include the applicable upstream Qt/PySide6/Shiboken and other third-party license texts/notices for the components actually shipped. The repository now bundles the LGPLv3 and GPLv3 license texts as a baseline; this does not replace the need to identify and include component-specific notices for the actual Qt modules/plugins shipped. Qt's third-party license list says only components used by the application need to be acknowledged.
 5. Re-check the Inno Setup license applicable to the exact compiler version used for the release.
 6. Update this file when dependencies, versions, bundled modules, or packaging behavior change.
 
