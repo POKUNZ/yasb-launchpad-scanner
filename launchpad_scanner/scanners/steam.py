@@ -11,16 +11,16 @@ def steam_root() -> Path:
     """Find the Steam install path from the Windows registry, with a common fallback."""
     try:
         import winreg
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\\Valve\\Steam") as key:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key:
             return Path(winreg.QueryValueEx(key, "SteamPath")[0])
     except (ImportError, OSError):
-        return Path(r"C:\\Program Files (x86)\\Steam")
+        return Path(r"C:\Program Files (x86)\Steam")
 
 
 def vdf_values(text: str, key: str) -> list[str]:
     """Extract simple quoted Key/Value pairs from Steam's VDF text files."""
-    pattern = rf'"{re.escape(key)}"\\s+"((?:\\\\.|[^"\\\\])*)"'
-    return [value.replace("\\\\\\\\", "\\\\") for value in re.findall(pattern, text)]
+    pattern = rf'"{re.escape(key)}"\s+"((?:\\.|[^"\\])*)"'
+    return [value.replace(r"\\", "\\") for value in re.findall(pattern, text)]
 
 
 def steam_icon(root: Path, appid: str) -> Path | None:
