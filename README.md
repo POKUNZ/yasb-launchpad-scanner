@@ -59,6 +59,10 @@ Running from source requires Python 3.10+ and the project dependencies. The orig
 
 A standalone Windows installer is planned for Milestone 3. It is not available yet while the release packaging is being reviewed, including the exact Qt/PySide6 components, bundled native dependencies, third-party notices, LGPL library-replacement rights, and corresponding-source delivery requirements.
 
+A Windows installer candidate has now been built through GitHub Actions and successfully installed and launched on a Windows system. The application opened to its Overview screen. This is an initial installation/startup check only; the scanner, backup/restore, and other workflows still require further testing before a public release.
+
+> **SmartScreen notice:** The current installer is not code-signed, so Windows may display a Microsoft Defender SmartScreen warning and identify the publisher as unknown. This is expected for the current unsigned candidate; it is not a malware verdict. Users should only run installers obtained from this project's official GitHub Releases page and should review the available source code and release checks.
+
 For a more detailed explanation of the remaining technical work and release requirements, see the [`feature/core-refactor` branch](https://github.com/POKUNZ/yasb-launchpad-scanner/tree/feature/core-refactor).
 
 Once all release requirements are complete, the installer will be published on the [GitHub Releases](https://github.com/POKUNZ/yasb-launchpad-scanner/releases) page.
