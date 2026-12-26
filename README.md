@@ -38,7 +38,7 @@ YASB Launchpad Scanner is designed to handle the repetitive work of building and
 
 ### Automatic grouping and customization
 
-Steam and Epic games are assigned to `Games` by default. Start Menu apps are automatically categorized using an offline, rule-based engine: `Browsers`, `Development`, `Communication`, `Media`, `Productivity`, or `Utilities`. Apps that do not match a known rule use the `Other` fallback group. You can edit an individual app group or bulk-assign a custom group to checked apps; those choices are remembered between scans and take priority over automatic categorization. The GUI also provides grouping recovery controls to reset checked apps to their automatic groups, clear all saved per-app overrides, or restore the default source groups. These actions change Scanner preferences only and do not modify the Launchpad `apps.json`. The fallback group for unrecognized Start Menu apps can also be customized.
+Steam and Epic games are assigned to `Games` by default. Start Menu apps are automatically categorized using an offline, rule-based engine: `Browsers`, `Development`, `Communication`, `Media`, `Productivity`, or `Utilities`. On Windows, the scanner can also enrich a shortcut with matching uninstall-registry metadata, including its display name, publisher, install location, and executable path. Metadata is matched conservatively by normalized display name and is used only to improve categorization; it never creates extra app entries. Apps that still do not match a known rule use the `Other` fallback group. You can edit an individual app group or bulk-assign a custom group to checked apps; those choices are remembered between scans and take priority over automatic categorization. The GUI also provides grouping recovery controls to reset checked apps to their automatic groups, clear all saved per-app overrides, or restore the default source groups. These actions change Scanner preferences only and do not modify the Launchpad `apps.json`. The fallback group for unrecognized Start Menu apps can also be customized.
 
 ### Safe synchronization
 
@@ -152,6 +152,28 @@ After applying changes, open or refresh your YASB Launchpad as needed to see the
 - Start Menu discovery currently relies on shortcuts and does not include every Microsoft Store app.
 - The project currently targets YASB 2.x and does not claim compatibility with YASB 3.x.
 - The project is still evolving. If you encounter an issue, please report it with the relevant error message and steps to reproduce.
+
+## Project roadmap
+
+### Milestone 1 — Core Scanner <badge color="green">Completed</badge>
+- [x] Automatic discovery from Steam, Epic Games, and optional Windows Start Menu shortcuts.
+- [x] Safe preview, duplicate detection, backups, and explicit Launchpad synchronization.
+- [x] Desktop GUI, CLI, grouping controls, and recovery options.
+
+### Milestone 2 — Smart Detection <badge color="green">Completed</badge>
+- [x] Expand application recognition rules.
+- [x] Improve categorization with Start Menu folder and Windows installed-app metadata.
+- [x] Use executable metadata as an additional detection signal.
+- [x] Keep unknown or unmatched applications in the configurable `Other` fallback group.
+- [x] Add automated coverage for metadata matching and categorization.
+
+### Milestone 3 — Public Binary Release <badge color="secondary">Planned</badge>
+- [ ] Complete the release-specific review of bundled Qt modules, plugins, and native dependencies.
+- [ ] Prepare the exact Qt corresponding-source package or a valid written-offer process.
+- [ ] Verify that users can replace the bundled Qt libraries with compatible modified builds.
+- [ ] Finalize and publish the Windows installer and release assets.
+
+The source repository is public and contributions are welcome. Milestone 3 is intentionally left for future work and community contributions, especially licensing review, Windows testing, documentation, and release preparation. **No public Windows installer is available until its release requirements are complete.**
 
 ## Contributing
 
