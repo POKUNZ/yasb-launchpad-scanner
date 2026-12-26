@@ -26,9 +26,9 @@
 3. Split Steam, Epic, and Start Menu discovery into independent scanner modules.
 4. Migrated \`sync.py\` to use the shared core and scanner modules while retaining its existing CLI options.
 5. Kept PowerShell icon extraction as a separate best-effort helper.
-6. Added automated tests for core planning/writing and scanner parsing/filtering.
+6. Added automated tests for core planning/writing, scanner parsing/filtering, and CLI preview/write behavior.
 7. Added GitHub Actions test jobs for Windows and Linux.
-8. Improved the README with a friendly PowerShell quick start, development instructions, limitations, an explicit unofficial-project disclaimer, and a note that public visibility is not itself an open-source license.
+8. Improved the README with a friendly PowerShell quick start, module overview, development instructions, limitations, an explicit unofficial-project disclaimer, and a note that public visibility is not itself an open-source license.
 
 ### Verification status
 
