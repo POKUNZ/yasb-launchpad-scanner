@@ -15,8 +15,12 @@ _CATEGORY_RULES = (
 )
 
 def _contains_product(text: str, product: str) -> bool:
-    escaped = re.escape(product.casefold()).replace(r"\ ", r"\s+")
-    return re.search(rf"(?<![\w]){escaped}(?![\w])", text, re.IGNORECASE) is not None
+    escaped = re.escape(product.casefold()).replace(r"\\ ", r"\\s+")
+    if " " not in product:
+        # Single-word brands are ambiguous (for example, "word" or "edge").
+        # Only accept them at the start of a shortcut title.
+        return re.search(rf"^{escaped}(?![\\w])", text, re.IGNORECASE) is not None
+    return re.search(rf"(?<![\\w]){escaped}(?![\\w])", text, re.IGNORECASE) is not None
 
 def categorize_app(title: str, path: str = "", *, fallback: str = FALLBACK_GROUP) -> str:
     """Categorize by known product name, then narrow Start Menu folder hints."""
