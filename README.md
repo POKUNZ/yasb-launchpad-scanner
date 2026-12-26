@@ -240,18 +240,24 @@ python -m pytest
 
 ### Build the Windows installer
 
-A local installer build follows the same release checks as GitHub Actions. First, complete the clean-Windows LGPL library replacement procedure and record the evidence in `packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md` with the exact line `Status: PASS`. Do not change the report or set the environment variable unless the test has actually passed.
-
-Then, in PowerShell, set the release gate and build:
+To create an installer candidate for testing, install Inno Setup 6 and run:
 
 ~~~powershell
-$env:QT_LGPL_REPLACEMENT_TEST_PASSED = "true"
 powershell -ExecutionPolicy Bypass -File packaging/build-windows.ps1
 ~~~
 
-The script builds the frozen application, audits the exact bundled files, verifies the LGPL test report, prepares and hashes the corresponding Qt source archives, and only then invokes Inno Setup 6. The generated setup executable and source archives will be placed in the `release` folder.
+This builds the frozen application, audits the exact bundled files, prepares the matching Qt source archives, and creates a test-candidate installer in the `release` folder. A candidate is for verification only and must not be distributed publicly.
 
-GitHub Actions applies the same checks for release candidates. Tagged builds (`v*`) are attached to GitHub Releases only after the release gate passes. The environment variable is an administrative safeguard, not a substitute for the documented test or a legal review.
+The same candidate can be built from GitHub Actions using **Actions → Build Windows installer → Run workflow**. A manual run uploads the installer and audit/source artifacts for testing; it does not publish a GitHub Release.
+
+After the clean-Windows LGPL replacement test has actually passed, complete `packaging/release-evidence/LGPL-REPLACEMENT-TEST-REPORT.md` with the exact line `Status: PASS`. For a locally release-gated build, set the repository-equivalent environment flag and pass `-RequireReleaseGate`:
+
+~~~powershell
+$env:QT_LGPL_REPLACEMENT_TEST_PASSED = "true"
+powershell -ExecutionPolicy Bypass -File packaging/build-windows.ps1 -RequireReleaseGate
+~~~
+
+The environment flag is an administrative safeguard, not a substitute for the documented test or a legal review. Tagged GitHub Releases are published only after the report and repository variable both pass the release gate.
 
 ### Project structure
 
