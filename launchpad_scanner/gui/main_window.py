@@ -331,10 +331,31 @@ class MainWindow(QMainWindow):
         open_button.clicked.connect(self.open_config_folder)
         card_layout.addWidget(open_button, alignment=Qt.AlignLeft)
         layout.addWidget(card)
+
+        license_card, license_layout = self._card(
+            "Open-source licenses",
+            "This application uses Qt for Python and Qt 6. Review the bundled third-party notices and license terms.",
+        )
+        license_button = QPushButton("Open third-party license notices")
+        license_button.clicked.connect(self.open_license_notices)
+        license_layout.addWidget(license_button, alignment=Qt.AlignLeft)
+        layout.addWidget(license_card)
+
         layout.addStretch(1)
         page.setLayout(layout)
         page.setObjectName("content")
         return page
+
+    def open_license_notices(self):
+        notice_file = Path(__file__).resolve().parents[2] / "THIRD-PARTY-NOTICES.md"
+        if not notice_file.is_file():
+            QMessageBox.warning(
+                self,
+                "License notices unavailable",
+                "The third-party license notice file could not be found.",
+            )
+            return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(notice_file)))
 
     def apply_theme(self):
         from PySide6.QtWidgets import QApplication
