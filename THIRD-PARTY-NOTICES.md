@@ -1,0 +1,63 @@
+# Third-Party Notices
+
+YASB Launchpad Scanner includes and/or is built with third-party software. This notice supplements the individual license texts and does not replace them.
+
+The root `LICENSE` (MIT) applies only to original project code and documentation. It does not relicense any third-party component.
+
+## Runtime components in the Windows GUI build
+
+| Component | Version in the audited build | Purpose | License route |
+|---|---:|---|---|
+| Qt for Python — PySide6 Essentials | 6.12.1 | Python bindings for the Qt modules imported by the GUI | The project intends to use the LGPLv3 option available for the community distribution. |
+| Shiboken6 | 6.12.1 | Runtime support for PySide6 | LGPLv3 option, subject to the exact upstream component terms. |
+| Qt 6 libraries and required plugins | 6.12.1 | GUI framework and Windows platform integration | Component-specific Qt licensing applies. The actual modules, plugins, and bundled native dependencies must be inventoried for every release. |
+| Microsoft Visual C++ runtime DLLs | Present in the audited PyInstaller bundle | Native runtime support for compiled components | Review the applicable Microsoft Visual C++ Redistributable terms and redistribution requirements for the exact files shipped. |
+| Software OpenGL fallback (`opengl32sw.dll`) | Present in the audited PyInstaller bundle | Software rendering fallback | Verify the upstream component's license and required notices for the exact Qt/PySide distribution; do not assume the Qt LGPL route alone clears every bundled component. |
+
+The GUI uses the Essentials distribution rather than the full PySide6 meta-package. The build is configured to collect imported Qt modules rather than every PySide6 submodule. This is intended to avoid bundling unrelated Addons, WebEngine, PDF, Designer, and QML components. The Windows audit workflow checks the actual frozen output; its report, not this declaration, is the evidence of what a particular build contains.
+
+The most recently reviewed Windows audit snapshot detected native Qt runtime files for QtCore, QtGui, QtWidgets, QtNetwork, and QtSvg, plus plugin families for Windows platforms, image formats, icon engines, TLS backends, network information, styles, and generic integration. It also detected Microsoft Visual C++ runtime DLLs and `opengl32sw.dll`. This is an observed bundle inventory, not a declaration that every detected plugin is required at runtime or that every file has identical licensing. Review the exact `qt-bundled-files.csv` and `qt-native-binaries.csv` artifacts for each build, then verify the upstream license and notice for every shipped module, plugin, and native dependency.
+
+## Qt / PySide6 license information
+
+The Qt for Python community distribution is available under LGPLv3, GPLv2, GPLv3, or a Qt commercial license. This project intends to rely on the LGPLv3 option for the Qt/PySide components it redistributes. This is not a claim that every Qt component is LGPL-licensed: some Qt modules and third-party components have different terms.
+
+- [Qt for Python licensing](https://doc.qt.io/qtforpython-6/licenses.html)
+- [Qt licensing for Qt 6.12](https://doc.qt.io/qt-6.12/licensing.html)
+- [Qt open-source licensing obligations](https://www.qt.io/development/open-source-lgpl-obligations)
+- [Qt for Python package on PyPI](https://pypi.org/project/PySide6-Essentials/)
+
+The full LGPLv3 and GPLv3 license texts are included in the `licenses/` directory. The LGPLv3 text governs the intended LGPL route; the GPLv3 text is included as an additional reference for the upstream licensing alternatives. Inclusion of a license text alone does not satisfy every redistribution obligation.
+
+### User rights and replaceable Qt libraries
+
+The frozen Windows application places Qt runtime libraries in the application's `_internal\\PySide6\\` directory. The application is intended to use dynamically loaded Qt libraries that users can replace with interface-compatible modified versions. Users should close the application before replacing any Qt DLL and retain the original files for recovery.
+
+Before publishing a binary release, the maintainer must verify this replacement workflow on a clean Windows machine and provide the exact Qt source code (including applicable modifications) or a valid written source offer under the applicable LGPL terms. A link to Qt's upstream source repository by itself is not treated here as proof that this obligation has been met. **Do not publish a bundled installer until the release's corresponding-source delivery method and replacement test are complete.**
+
+## Build and development tools
+
+| Component | Use | License / terms | Distribution status |
+|---|---|---|---|
+| PyInstaller | Freezes the Python application | GPLv2 with a special exception for generated executables; some files use other licenses | Build-time tool; not intentionally redistributed as a standalone component. Its exception does not override licenses of bundled dependencies. |
+| pyinstaller-hooks-contrib | PyInstaller hooks | Apache-2.0 and GPLv2 components | Build-time tool; not intentionally redistributed as a standalone component. |
+| pytest | Automated tests | MIT | Development-only; not part of the runtime installer. |
+| Inno Setup 6 | Creates the Windows setup executable | Inno Setup License and current commercial-use request | Build-time tool; the compiler is not bundled in the application. The project currently targets free, non-commercial community distribution. Re-check the current terms if commercial use or donations/revenue cross the publisher's stated threshold. |
+
+The Inno Setup publisher currently describes a commercial user as a for-profit organization or individual/freelancer using it for for-profit work with annual revenue above USD 5,000, and notes that monetary donations for open-source/freeware count toward that threshold. It also states that each CI machine invoking the compiler counts as a user in a commercial context. See the current [commercial licensing FAQ](https://jrsoftware.org/ishelp/index.php?topic=commerciallicenses).
+
+## Release-by-release checks
+
+For every Windows binary release:
+
+1. Use the exact dependency versions recorded by the Windows audit workflow.
+2. Review `python-package-licenses.json`, `runtime-package-licenses.json`, `bundled-files.csv`, `bundled-license-files.csv`, `qt-bundled-files.csv`, and `qt-native-binaries.csv`.
+3. Confirm no unused Qt modules, plugins, or optional wheels have entered the bundle.
+4. Identify the licenses and notices for every Qt module, plugin, and third-party native library actually shipped. Include the applicable notices and license texts in the installed application.
+5. Verify that users can replace the bundled LGPL Qt libraries with interface-compatible builds and run the application with those replacements.
+6. Attach or otherwise provide the exact corresponding Qt source package (and any modifications) for the release, or establish a legally sufficient written offer and fulfillment process before distribution.
+7. Re-check the Inno Setup terms applicable to the exact compiler version and the project's actual use.
+
+The automated audit is an inventory and release gate, not a legal opinion or certification. Package metadata can be incomplete. If any component's license or the LGPL replacement/source obligations are unclear, do not distribute the installer until reviewed by someone qualified to assess open-source licensing.
+
+This document is informational and is not legal advice.
