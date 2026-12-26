@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from .core import DiscoveredApp
+from .categorizer import FALLBACK_GROUP, categorize_app
 from .scanners.epic import scan_epic
 from .scanners.start_menu import scan_start_menu
 from .scanners.steam import scan_steam
@@ -18,7 +19,7 @@ def discover_apps(
     game_group: str = "Games",
     steam_group: str | None = None,
     epic_group: str | None = None,
-    apps_group: str = "Apps",
+    apps_group: str = FALLBACK_GROUP,
     only=None,
     exclude=None,
 ) -> list[DiscoveredApp]:
@@ -29,7 +30,7 @@ def discover_apps(
     """
     steam_group = (steam_group or game_group).strip() or "Games"
     epic_group = (epic_group or game_group).strip() or "Games"
-    apps_group = apps_group.strip() or "Apps"
+    apps_group = apps_group.strip() or FALLBACK_GROUP
     games = [
         DiscoveredApp(title, path, icon if icon else None, steam_group)
         for title, path, icon in scan_steam(steam_dir)
@@ -43,7 +44,7 @@ def discover_apps(
         return games
 
     shortcuts = [
-        DiscoveredApp(title, path, icon, apps_group)
+        DiscoveredApp(title, path, icon, categorize_app(title, str(path), fallback=apps_group))
         for title, path, icon in scan_start_menu(start_menu_folders, exclude, only)
     ]
     shortcuts.sort(key=lambda app: app.title.casefold())
