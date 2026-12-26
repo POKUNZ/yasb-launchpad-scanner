@@ -56,9 +56,81 @@ $QtFiles = @($Files | Where-Object { $_.RelativePath -match $QtPattern })
 $QtFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "qt-bundled-files.csv")
 
 $QtNativeFiles = @($QtFiles | Where-Object {
-    $_.RelativePath -match '(?i)\.(dll|pyd|exe)$'
+    $_.RelativePath -match '(?i)\.(dll|pyd|exe)
+$RequiredQtFiles = @(
+    "_internal\PySide6\Qt6Core.dll",
+    "_internal\PySide6\Qt6Gui.dll",
+    "_internal\PySide6\Qt6Widgets.dll",
+    "_internal\PySide6\plugins\platforms\qwindows.dll"
+)
+foreach ($RequiredQt in $RequiredQtFiles) {
+    if ($RequiredQt -notin $BundledPaths) {
+        throw "Expected Qt runtime component is missing from the frozen application: $RequiredQt"
+    }
+}
+
+$RequiredNotices = @(
+    "_internal\LICENSE",
+    "_internal\THIRD-PARTY-NOTICES.md",
+    "_internal\licenses\README.md",
+    "_internal\licenses\LGPL-3.0-only.txt",
+    "_internal\licenses\GPL-3.0-only.txt"
+)
+foreach ($Required in $RequiredNotices) {
+    $Path = Join-Path $DistDir $Required
+    if (-not (Test-Path -LiteralPath $Path)) {
+        throw "Required license notice is missing from the frozen application: $Required"
+    }
+}
+
+# These components are not intended to be used by the application. If they
+# appear in the frozen output, stop and review PyInstaller collection behavior.
+$UnexpectedPatterns = '(?i)(WebEngine|Qt6Pdf|QtPdf|Qt3D|QtCharts|QtDataVisualization|QtMultimedia|QtQuick|QtQml|QtDesigner|[/\\]qml[/\\]|[/\\]designer[/\\])'
+$UnexpectedQt = @($QtFiles | Where-Object { $_.RelativePath -match $UnexpectedPatterns })
+if ($UnexpectedQt.Count -gt 0) {
+    $UnexpectedQt | Select-Object -First 50 | Format-Table -AutoSize | Out-String | Write-Host
+    throw "Unexpected optional Qt components were bundled. Review qt-bundled-files.csv before distribution."
+}
+
+@"
+# Windows license audit snapshot
+
+Generated from the exact Windows build environment for this workflow run.
+
+- pip-freeze.txt and pip-inspect.json: complete resolved build environment.
+- python-package-licenses.json and .md: all installed package license metadata, including build/test tooling.
+- runtime-package-licenses.json: PySide6 Essentials and Shiboken runtime package metadata.
+- bundled-files.csv: files collected into the PyInstaller output.
+- bundled-license-files.csv: likely license/notice files found in that output.
+- qt-bundled-files.csv: Qt/PySide/Shiboken-related files found in that output.
+- qt-native-binaries.csv: native Qt/PySide DLL, PYD, and EXE files found in that output.\n- native-binaries.csv: version metadata and SHA-256 hashes for every bundled DLL, PYD, and EXE, including non-Qt dependencies.
+
+The workflow checks that required notice files are present and selected unused Qt modules are absent. This is an inventory/release gate, not a legal compliance determination. Package metadata can be incomplete, and all native bundled components still require human review.
+"@ | Set-Content -Encoding utf8 (Join-Path $ReportDir "README.md")
+
+Write-Host "License audit snapshot created at $ReportDir"
+
 })
 $QtNativeFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "qt-native-binaries.csv")
+
+Write-Host "Recording version metadata and hashes for every bundled native binary..."
+$NativeExtensions = @(".dll", ".pyd", ".exe")
+$NativeFiles = @(Get-ChildItem -LiteralPath $DistDir -Recurse -File | Where-Object {
+    $_.Extension.ToLowerInvariant() -in $NativeExtensions
+} | ForEach-Object {
+    $VersionInfo = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($_.FullName)
+    $Hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    [PSCustomObject]@{
+        RelativePath = $_.FullName.Substring($DistDir.Length + 1)
+        Length = $_.Length
+        CompanyName = $VersionInfo.CompanyName
+        ProductName = $VersionInfo.ProductName
+        ProductVersion = $VersionInfo.ProductVersion
+        FileVersion = $VersionInfo.FileVersion
+        SHA256 = $Hash
+    }
+})
+$NativeFiles | Sort-Object RelativePath | Export-Csv -NoTypeInformation -Encoding utf8 (Join-Path $ReportDir "native-binaries.csv")
 
 $BundledPaths = @($Files | ForEach-Object { $_.RelativePath })
 $RequiredQtFiles = @(
