@@ -1,24 +1,70 @@
 # yasb-launchpad-scanner
 
-Adds your installed Steam and Epic games to the YASB Launchpad.
-**Unofficial**, not affiliated with YASB.
+A small Windows utility that discovers installed Steam and Epic games and prepares entries for the YASB Launchpad. Optional Start Menu app discovery is also available.
+
+> **Unofficial community project.** This tool is not affiliated with, endorsed by, sponsored by, or officially maintained by the YASB developers. YASB is a separate project; all product names and trademarks belong to their respective owners.
 
 ## Requirements
-Windows, Python 3.10+, YASB 2.x (tested against the v2.1.0 source format, with fake data only).
 
-## Usage
-    python sync.py            # preview
-    python sync.py --write    # save (apps.json is backed up first)
+- Windows 10/11
+- Python 3.10+
+- YASB 2.x (the Launchpad format was checked against the v2.1.0 source format using test data)
 
-Add `--apps` to include Start Menu apps (group "Apps", Store apps not covered); skip some with `--exclude Name1 Name2`.
+## Quick start
 
-Games go into the "Games" group; change it with `--group`.
+1. Download or clone this repository.
+2. Open PowerShell in the project folder.
+3. Run a preview first:
 
-## Limits
-- Icons are best effort; some entries may have none.
-- Does not remove uninstalled games.
-- Not for YASB 3.0, whose Launchpad reads the Windows Start menu instead.
+   ```powershell
+   python sync.py
+   ```
 
-## Options
-- `--apps --only Word Zoom`: add only Start Menu apps whose name matches.
-- `--apps` skips most Windows system tools and documentation.
+4. If the preview looks right, apply the changes:
+
+   ```powershell
+   python sync.py --write
+   ```
+
+The tool backs up an existing `apps.json` before replacing it. Preview mode does not write to your YASB configuration.
+
+## Optional Start Menu apps
+
+Include Start Menu shortcuts in addition to games:
+
+```powershell
+python sync.py --apps
+python sync.py --apps --only Discord Steam
+python sync.py --apps --exclude UnwantedApp AnotherApp
+```
+
+Games are placed in the `Games` group by default. Change that group with `--group "My Games"`.
+
+## Development
+
+Install the development dependency and run the tests:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The reusable, UI-independent sync planning and safe-write helpers are in `launchpad_scanner/core.py`. The existing CLI remains available while the core is being migrated in stages.
+
+## Current limitations
+
+- Icon extraction is best effort; some entries may have no icon.
+- The scanner adds entries; it does not remove games that have been uninstalled.
+- Store apps are not currently included by Start Menu shortcut discovery.
+- This project currently targets YASB 2.x. It does not claim compatibility with YASB 3.x.
+
+## Safety
+
+- Scanning and previewing should not modify `apps.json`.
+- Existing entries are preserved.
+- Malformed configuration data must fail safely rather than being overwritten.
+- Review the preview before using `--write`.
+
+## License
+
+No open-source license has been selected yet. Until a license is added, the repository being public does not automatically grant permission to redistribute or modify the code.
