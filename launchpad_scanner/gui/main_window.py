@@ -374,7 +374,7 @@ class MainWindow(QMainWindow):
         self.preferences.setValue("groups/epic", epic_group)
         self.preferences.setValue("groups/apps", apps_group)
 
-        def task()
+        def task():
             return discover_apps(
                 steam_dir=steam_dir,
                 epic_dir=epic_dir,
