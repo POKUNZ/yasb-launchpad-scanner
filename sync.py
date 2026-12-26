@@ -2,13 +2,11 @@
 from __future__ import annotations
 
 import argparse
-import os
 from pathlib import Path
 import shutil
 
 from launchpad_scanner.core import (
     ConfigError,
-    DiscoveredApp,
     apply_plan,
     launchpad_file,
     load_apps,
@@ -16,9 +14,10 @@ from launchpad_scanner.core import (
     plan_sync,
 )
 from launchpad_scanner.icons import extract_icons
-from launchpad_scanner.scanners.epic import DEFAULT_MANIFESTS, scan_epic
-from launchpad_scanner.scanners.start_menu import default_start_menu_folders, scan_start_menu
-from launchpad_scanner.scanners.steam import scan_steam, steam_root
+from launchpad_scanner.scanners.epic import DEFAULT_MANIFESTS
+from launchpad_scanner.scanners.start_menu import default_start_menu_folders
+from launchpad_scanner.scanners.steam import steam_root
+from launchpad_scanner.service import discover_apps
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -41,27 +40,20 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def discover(args) -> list[DiscoveredApp]:
-    """Run enabled scanners and return normalized records in stable name order."""
-    games = [
-        DiscoveredApp(title, path, icon if icon else None, args.group)
-        for title, path, icon in [*scan_steam(args.steam), *scan_epic(args.epic)]
-    ]
-    games.sort(key=lambda app: app.title.casefold())
-
-    if not args.apps:
-        return games
-
-    # Games are deliberately first: a same-named Start Menu shortcut is a duplicate.
-    apps = [
-        DiscoveredApp(title, path, icon, "Apps")
-        for title, path, icon in scan_start_menu(args.start_menu, args.exclude, args.only)
-    ]
-    apps.sort(key=lambda app: app.title.casefold())
-    return games + apps
+def discover(args):
+    """Compatibility wrapper around the shared discovery service."""
+    return discover_apps(
+        steam_dir=args.steam,
+        epic_dir=args.epic,
+        start_menu_folders=args.start_menu,
+        include_start_menu=args.apps,
+        game_group=args.group,
+        only=args.only,
+        exclude=args.exclude,
+    )
 
 
-def prepare_icons(config_folder: Path, plan, discovered: list[DiscoveredApp]) -> None:
+def prepare_icons(config_folder: Path, plan, discovered) -> None:
     """Copy Steam JPGs and extract other icons before the config file is replaced."""
     sources = {(app.title, app.path): app.icon_source for app in discovered}
     icon_folder = config_folder / "icons"
