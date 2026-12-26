@@ -1,5 +1,16 @@
 from pathlib import Path
 import json
+import os
+import re
+
+# PyInstaller resolves native DLL dependencies against PATH. Exclude unrelated
+# Java/JDK directories so their Windows API-set/UCRT DLLs are not copied into
+# the application bundle, regardless of which workflow invokes this spec.
+_UNSAFE_DLL_SEARCH_PATH = re.compile(r"(?i)(Java_Temurin|\\Java\\|\\jdk[^\\]*\\|\\jre[^\\]*)")
+os.environ["PATH"] = os.pathsep.join(
+    entry for entry in os.environ.get("PATH", "").split(os.pathsep)
+    if not _UNSAFE_DLL_SEARCH_PATH.search(entry)
+)
 
 ROOT = Path(SPECPATH)
 a = Analysis(
