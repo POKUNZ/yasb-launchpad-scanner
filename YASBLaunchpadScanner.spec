@@ -28,6 +28,26 @@ a = Analysis(
     noarchive=False,
 )
 
+# Use Microsoft's centrally installed Visual C++ Redistributable as an
+# installer prerequisite instead of copying app-local VC runtime DLLs.
+# The Inno Setup bootstrapper downloads the official x64 package from Microsoft
+# when a sufficiently recent runtime is not already installed.
+VC_RUNTIME_DLLS = {
+    "msvcp140.dll",
+    "msvcp140_1.dll",
+    "msvcp140_2.dll",
+    "msvcp140_atomic_wait.dll",
+    "msvcp140_codecvt_ids.dll",
+    "vcruntime140.dll",
+    "vcruntime140_1.dll",
+    "vcruntime140_2.dll",
+    "concrt140.dll",
+}
+a.binaries = [
+    entry for entry in a.binaries
+    if Path(str(entry[0])).name.lower() not in VC_RUNTIME_DLLS
+]
+
 # Preserve the original source path for every file PyInstaller collects.
 # This lets the Windows license audit distinguish files sourced from the
 # Python installation, PySide6 wheels, Windows system directories, etc.
